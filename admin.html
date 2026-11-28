@@ -3,62 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ahabib — Multi-Admin Panel</title>
+  <title>Ahabib — Multi-Admin Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .admin-box { max-width: 720px; margin: 28px auto; padding: 18px; }
-    .admin-card { background: #fff; border: 1px solid #E2DDD2; border-radius: 6px; padding: 16px; margin-bottom: 18px; }
+    .admin-box { max-width: 820px; margin: 24px auto; padding: 0 18px 40px; }
+    .admin-card {
+      background: #fff; border: 1px solid #E2DDD2; border-radius: 10px;
+      padding: 18px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(10,31,24,0.05);
+    }
+    .admin-card h3 { font-size: 1.5rem; color: #0A1F18; margin-bottom: 10px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { background: #0A1F18; color: #D4AF37; padding: 3px 9px; border-radius: 12px; font-size: 0.75rem; }
-    .danger-btn { background: #9E2A2B; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+    .badge {
+      background: #0A1F18; color: #D4AF37; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .danger-btn {
+      background: #9E2A2B; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .status-select {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #E2DDD2;
+      font-family: inherit; font-size: 0.8rem; background: #FAF8F5;
+    }
+    .prod-thumb {
+      width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #E2DDD2;
+    }
   </style>
 </head>
 <body>
   <header class="navbar">
-    <a href="index.html" class="brand-logo">Ahabib Admin</a>
-    <button id="logout-btn" class="btn-outline hidden">Sign Out</button>
+    <div class="nav-left">
+      <a href="index.html" class="brand-logo">Ahabib Admin</a>
+    </div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn-outline" style="padding:7px 12px; font-size:0.78rem;">View Store</a>
+      <button id="logout-btn" class="btn-gold hidden" style="padding:7px 12px; font-size:0.78rem;">Sign Out</button>
+    </div>
   </header>
 
   <main class="admin-box">
     <section id="login-section" class="admin-card">
       <h2>Authorized Staff Sign In</h2>
-      <p style="font-size:0.85rem; margin-bottom:12px;">Only whitelisted admin accounts can manage products and orders.</p>
+      <p class="muted-text" style="margin-bottom:12px;">Sign in with your whitelisted Firebase Authentication account to manage products, orders, and notifications.</p>
       <form id="admin-login-form" class="checkout-form">
         <input type="email" id="admin-email" placeholder="Admin Email" required />
         <input type="password" id="admin-pass" placeholder="Password" required />
-        <button type="submit" class="btn-gold">Sign In</button>
+        <button type="submit" class="btn-gold">Sign In to Admin</button>
         <p id="login-msg" class="status-text"></p>
       </form>
     </section>
 
     <div id="dashboard-section" class="hidden">
+      <!-- Add Product Form -->
       <section class="admin-card">
-        <h3>Add New Outfit</h3>
-        <form id="add-product-form" class="checkout-form" style="margin-top:10px;">
-          <input type="text" id="prod-name" placeholder="Outfit Name (e.g., Emerald Zari Gown)" required />
+        <h3>Add New Dress / Lifestyle Product</h3>
+        <form id="add-product-form" class="checkout-form">
+          <input type="text" id="prod-name" placeholder="Product Name (e.g., Emerald Silk Abaya or Ceramic Diffuser)" required />
           <select id="prod-cat">
-            <option value="women">Women</option>
-            <option value="men">Men</option>
+            <option value="women">Women Dresses</option>
+            <option value="men">Men Wear</option>
+            <option value="lifestyle">Lifestyle</option>
+            <option value="accessories">Accessories</option>
+            <option value="footwear">Footwear</option>
+            <option value="fragrance">Fragrance & Care</option>
           </select>
-          <input type="number" id="prod-price" placeholder="Price in BDT (e.g., 6500)" required />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="number" id="prod-price" placeholder="Selling Price (৳)" required />
+            <input type="number" id="prod-compare" placeholder="Old Price for Discount (optional)" />
+          </div>
           <input type="url" id="prod-img" placeholder="Direct Image URL (https://...)" required />
-          <button type="submit" class="btn-gold">Publish to Store</button>
+          <textarea id="prod-desc" rows="2" placeholder="Short description (fabric, lifestyle use, details)..." required></textarea>
+          <button type="submit" class="btn-gold">Publish Product to Store</button>
+          <p id="add-prod-status" class="status-text"></p>
         </form>
       </section>
 
+      <!-- Post Notification -->
       <section class="admin-card">
-        <h3>Customer Orders</h3>
-        <div id="orders-list" style="margin-top:10px;"></div>
+        <h3>Post Store Notification</h3>
+        <form id="add-notif-form" class="checkout-form">
+          <input type="text" id="notif-title" placeholder="Notification Title (e.g., Eid & Lifestyle Flash Sale)" required />
+          <input type="text" id="notif-msg" placeholder="Short message for customers..." required />
+          <button type="submit" class="btn-emerald">Send Notification</button>
+          <p id="notif-status" class="status-text"></p>
+        </form>
       </section>
 
+      <!-- Live Orders -->
       <section class="admin-card">
-        <h3>Bespoke & Contact Messages</h3>
-        <div id="messages-list" style="margin-top:10px;"></div>
+        <h3>Customer & WhatsApp Orders</h3>
+        <div id="orders-list">Loading orders...</div>
       </section>
 
+      <!-- Studio Messages -->
       <section class="admin-card">
-        <h3>Live Catalog</h3>
-        <div id="admin-products-list" style="margin-top:10px;"></div>
+        <h3>Bespoke & Studio Messages</h3>
+        <div id="messages-list">Loading messages...</div>
+      </section>
+
+      <!-- Store Products -->
+      <section class="admin-card">
+        <h3>Published Firestore Products</h3>
+        <div id="admin-products-list">Loading products...</div>
       </section>
     </div>
   </main>
@@ -67,24 +115,35 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, serverTimestamp, query, orderBy
+      getFirestore, doc, getDoc, collection, addDoc, onSnapshot, updateDoc, deleteDoc, serverTimestamp, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const firebaseConfig = {
-  apiKey: "AIzaSyCn2QXgW6vMgcR4EBEhj7s6iavvnfCVINQ",
-  authDomain: "ahabib-store.firebaseapp.com",
-  projectId: "ahabib-store",
-  storageBucket: "ahabib-store.firebasestorage.app",
-  messagingSenderId: "579103995347",
-  appId: "1:579103995347:web:d50855dc68ea3f54da2b26",
-  measurementId: "G-7PXD945CTR"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCn2QXgW6vMgcR4EBEhj7s6iavvnfCVINQ",
+      authDomain: "ahabib-store.firebaseapp.com",
+      projectId: "ahabib-store",
+      storageBucket: "ahabib-store.firebasestorage.app",
+      messagingSenderId: "579103995347",
+      appId: "1:579103995347:web:d50855dc68ea3f54da2b26",
+      measurementId: "G-7PXD945CTR"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    let unsubOrders = null;
+    let unsubMessages = null;
+    let unsubProducts = null;
+
+    function cleanupListeners() {
+      if (unsubOrders) unsubOrders();
+      if (unsubMessages) unsubMessages();
+      if (unsubProducts) unsubProducts();
+    }
+
     onAuthStateChanged(auth, async (user) => {
+      cleanupListeners();
       if (!user) {
         document.getElementById("login-section").classList.remove("hidden");
         document.getElementById("dashboard-section").classList.add("hidden");
@@ -94,7 +153,7 @@
 
       const adminSnap = await getDoc(doc(db, "admins", user.uid));
       if (!adminSnap.exists()) {
-        document.getElementById("login-msg").textContent = `Access denied. Ask the owner to add UID: ${user.uid}`;
+        document.getElementById("login-msg").textContent = `Access denied. Add UID to Firestore 'admins': ${user.uid}`;
         await signOut(auth);
         return;
       }
@@ -102,7 +161,7 @@
       document.getElementById("login-section").classList.add("hidden");
       document.getElementById("dashboard-section").classList.remove("hidden");
       document.getElementById("logout-btn").classList.remove("hidden");
-      loadDashboardData();
+      startAdminStreams();
     });
 
     document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
@@ -122,61 +181,137 @@
 
     document.getElementById("add-product-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "products"), {
-        name: document.getElementById("prod-name").value.trim(),
-        category: document.getElementById("prod-cat").value,
-        price: Number(document.getElementById("prod-price").value),
-        image: document.getElementById("prod-img").value.trim(),
-        createdAt: serverTimestamp()
-      });
-      e.target.reset();
-      loadDashboardData();
+      const statusEl = document.getElementById("add-prod-status");
+      const priceVal = Number(document.getElementById("prod-price").value);
+      const compareVal = Number(document.getElementById("prod-compare").value) || 0;
+
+      try {
+        await addDoc(collection(db, "products"), {
+          name: document.getElementById("prod-name").value.trim(),
+          category: document.getElementById("prod-cat").value,
+          price: priceVal,
+          compareAtPrice: compareVal > priceVal ? compareVal : 0,
+          sold: 0,
+          image: document.getElementById("prod-img").value.trim(),
+          description: document.getElementById("prod-desc").value.trim(),
+          reviews: [],
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        statusEl.textContent = "Product published! It is now live on the storefront.";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Error publishing product. Check Firestore rules/admin UID.";
+      }
     });
 
-    window.markDelivered = async (id) => {
-      await updateDoc(doc(db, "orders", id), { status: "Delivered" });
-      loadDashboardData();
+    document.getElementById("add-notif-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nStatus = document.getElementById("notif-status");
+      try {
+        await addDoc(collection(db, "notifications"), {
+          title: document.getElementById("notif-title").value.trim(),
+          message: document.getElementById("notif-msg").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        nStatus.textContent = "Notification sent to storefront!";
+      } catch (err) {
+        nStatus.textContent = "Could not send notification.";
+      }
+    });
+
+    window.updateOrderStatus = async (orderId, newStatus) => {
+      await updateDoc(doc(db, "orders", orderId), { status: newStatus });
     };
 
-    window.deleteProduct = async (id) => {
-      await deleteDoc(doc(db, "products", id));
-      loadDashboardData();
+    window.deleteOrder = async (orderId) => {
+      if (confirm("Delete this order record?")) {
+        await deleteDoc(doc(db, "orders", orderId));
+      }
     };
 
-    async function loadDashboardData() {
-      const ordersSnap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
-      document.getElementById("orders-list").innerHTML = ordersSnap.docs.map(d => {
-        const o = d.data();
-        const itemsText = (o.items || []).map(i => `${i.name} (${i.size}) x${i.qty}`).join(", ");
-        return `
-          <div style="border-bottom:1px solid #eee; padding:10px 0;">
-            <div class="row-between">
-              <strong>${o.customerName} (${o.customerPhone})</strong>
-              <span class="badge">${o.status}</span>
+    window.deleteProduct = async (prodId) => {
+      if (confirm("Remove this product from the store?")) {
+        await deleteDoc(doc(db, "products", prodId));
+      }
+    };
+
+    function startAdminStreams() {
+      unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
+        const container = document.getElementById("orders-list");
+        if (snap.empty) {
+          container.innerHTML = "<p class='muted-text'>No orders yet.</p>";
+          return;
+        }
+        container.innerHTML = snap.docs.map(d => {
+          const o = d.data();
+          const itemsText = (o.items || []).map(i => `${i.name} (${i.size}) x${i.qty}`).join(", ");
+          const statuses = ["Pending", "Packed", "Out for Delivery", "Delivered"];
+          return `
+            <div style="border-bottom:1px solid #eee; padding:12px 0;">
+              <div class="row-between">
+                <div>
+                  <strong>${o.customerName || "Guest"}</strong> (${o.customerPhone || "No phone"})
+                  <span class="badge">${o.channel || "Order"}</span>
+                </div>
+                <span class="badge">${o.status || "Pending"}</span>
+              </div>
+              <p style="font-size:0.84rem; margin-top:4px;">
+                <strong>ID:</strong> ${o.trackingCode || d.id} • <strong>Total:</strong> ৳${Number(o.totalAmount || 0).toLocaleString()} (${o.paymentMethod || "COD"})
+              </p>
+              <p style="font-size:0.82rem; color:#444;">Items: ${itemsText}</p>
+              <p style="font-size:0.8rem; color:#666;">Address: ${o.address || ""}</p>
+              <div class="row-between" style="margin-top:8px;">
+                <select class="status-select" onchange="window.updateOrderStatus('${d.id}', this.value)">
+                  ${statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+                </select>
+                <button class="danger-btn" onclick="window.deleteOrder('${d.id}')">Delete</button>
+              </div>
             </div>
-            <p style="font-size:0.85rem;">${itemsText} — <strong>৳${o.totalAmount}</strong> (${o.paymentMethod})</p>
-            <p style="font-size:0.8rem; color:#555;">Address: ${o.address}</p>
-            ${o.status !== "Delivered" ? `<button class="btn-gold" style="margin-top:6px; padding:5px 10px;" onclick="window.markDelivered('${d.id}')">Mark Delivered</button>` : ""}
-          </div>
-        `;
-      }).join("") || "<p>No orders yet.</p>";
+          `;
+        }).join("");
+      });
 
-      const msgSnap = await getDocs(query(collection(db, "messages"), orderBy("createdAt", "desc")));
-      document.getElementById("messages-list").innerHTML = msgSnap.docs.map(d => {
-        const m = d.data();
-        return `<div style="border-bottom:1px solid #eee; padding:8px 0;"><strong>${m.name}</strong> (${m.phone})<br/><small>${m.message}</small></div>`;
-      }).join("") || "<p>No messages yet.</p>";
+      unsubMessages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "desc")), (snap) => {
+        const container = document.getElementById("messages-list");
+        if (snap.empty) {
+          container.innerHTML = "<p class='muted-text'>No studio messages yet.</p>";
+          return;
+        }
+        container.innerHTML = snap.docs.map(d => {
+          const m = d.data();
+          return `
+            <div style="border-bottom:1px solid #eee; padding:10px 0;">
+              <strong>${m.name || ""}</strong> (${m.phone || ""})
+              <p style="font-size:0.84rem; margin-top:3px;">${m.message || ""}</p>
+            </div>
+          `;
+        }).join("");
+      });
 
-      const prodSnap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
-      document.getElementById("admin-products-list").innerHTML = prodSnap.docs.map(d => {
-        const p = d.data();
-        return `
-          <div class="row-between" style="border-bottom:1px solid #eee; padding:8px 0;">
-            <span>${p.name} — ৳${p.price}</span>
-            <button class="danger-btn" onclick="window.deleteProduct('${d.id}')">Delete</button>
-          </div>
-        `;
-      }).join("") || "<p>No custom products added yet.</p>";
+      unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
+        const container = document.getElementById("admin-products-list");
+        if (snap.empty) {
+          container.innerHTML = "<p class='muted-text'>No custom products added yet (starter catalog is active).</p>";
+          return;
+        }
+        container.innerHTML = snap.docs.map(d => {
+          const p = d.data();
+          return `
+            <div class="row-between" style="border-bottom:1px solid #eee; padding:10px 0;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img src="${p.image || ""}" class="prod-thumb" alt="" />
+                <div>
+                  <strong>${p.name}</strong> <span class="badge">${p.category}</span><br/>
+                  <small>৳${Number(p.price || 0).toLocaleString()} • ${Number(p.sold) || 0} sold</small>
+                </div>
+              </div>
+              <button class="danger-btn" onclick="window.deleteProduct('${d.id}')">Delete</button>
+            </div>
+          `;
+        }).join("");
+      });
     }
   </script>
 </body>

@@ -3,59 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="page-title">Ahabib — Luxury Apparel</title>
+  <title id="page-title">Ahabib — Luxury Apparel & Lifestyle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
+  <!-- Top Announcement & Notification Ticker -->
+  <div class="top-ticker">
+    <span id="ticker-text">✨ New Season Editorial Drop • Complimentary Express Styling & Nationwide Delivery</span>
+    <button class="ticker-notif-btn" id="open-notif-btn" title="Notifications">
+      Alerts <span class="notif-dot" id="notif-badge">2</span>
+    </button>
+  </div>
+
   <!-- Header -->
   <header class="navbar">
-    <a href="#" class="brand-logo" id="brand-name-header">Ahabib</a>
+    <div class="nav-left">
+      <button class="menu-btn" id="open-left-menu" aria-label="Open menu">&#9776;</button>
+      <a href="#home" class="brand-logo" id="brand-name-header">Ahabib</a>
+    </div>
+
     <nav class="nav-links">
-      <a href="#collections">Collections</a>
+      <a href="#collections">Catalog</a>
+      <a href="#track-order">Track Order</a>
       <a href="#bespoke">Bespoke</a>
-      <a href="#contact">Contact</a>
+      <a href="#contact">Footer</a>
     </nav>
-    <button class="bag-btn" id="open-bag-btn">
-      Bag (<span id="bag-count">0</span>)
-    </button>
+
+    <div class="nav-actions">
+      <button class="icon-pill" id="nav-notif-btn" aria-label="Notifications">🔔</button>
+      <button class="bag-btn" id="open-bag-btn">
+        Bag (<span id="bag-count">0</span>)
+      </button>
+    </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <p class="eyebrow">Signature Editorial Collection</p>
-      <h1 id="hero-headline">Timeless Elegance</h1>
-      <p class="hero-sub">Handcrafted silhouettes tailored in deep emerald and warm gold accents.</p>
-      <div class="hero-actions">
-        <a href="#collections" class="btn-gold">Shop Collection</a>
-        <a href="#bespoke" class="btn-outline">Custom Inquiry</a>
+  <!-- Left Navigation Drawer -->
+  <aside id="left-drawer" class="left-drawer-overlay hidden">
+    <div class="left-drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <span class="eyebrow-sm">Navigation</span>
+          <h3 class="brand-logo-sm">Ahabib Atelier</h3>
+        </div>
+        <button id="close-left-menu" class="close-btn">&times;</button>
+      </div>
+
+      <div class="left-menu-list">
+        <a href="#home" class="left-link close-left-trigger">🏠 Home & Slideshow</a>
+        <a href="#collections" class="left-link close-left-trigger">🛍️ All Dresses & Lifestyle</a>
+        <a href="#track-order" class="left-link close-left-trigger">📦 Track Your Order</a>
+        <a href="#bespoke" class="left-link close-left-trigger">✂️ Bespoke & Studio Chat</a>
+        <button class="left-link left-btn close-left-trigger" id="menu-open-notif">🔔 Notifications & Drops</button>
+        <a href="#contact" class="left-link close-left-trigger">📍 Contact & Footer</a>
+        <a href="admin.html" class="left-link admin-link">🔐 Admin Dashboard</a>
+      </div>
+
+      <div class="left-cat-box">
+        <p class="eyebrow-sm">Quick Categories</p>
+        <div class="left-cat-chips">
+          <button class="chip-btn close-left-trigger" data-jump-cat="all">All</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="women">Women</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="men">Men</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="lifestyle">Lifestyle</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="accessories">Accessories</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="footwear">Footwear</button>
+        </div>
       </div>
     </div>
+  </aside>
+
+  <!-- Hero Slideshow Section -->
+  <section id="home" class="hero-slideshow">
+    <div class="slides-track" id="slides-track">
+      <div class="slide active" style="--bg: linear-gradient(135deg, #071712 0%, #0A1F18 55%, #193f31 100%);">
+        <div class="slide-inner">
+          <p class="eyebrow">01 / Signature Couture & Dress Edit</p>
+          <h1 id="hero-headline">Timeless Elegance</h1>
+          <p class="hero-sub">Handcrafted silhouettes, rich zari embroidery, and modern luxury tailored for statement moments.</p>
+          <div class="hero-actions">
+            <a href="#collections" class="btn-gold">Explore Collection</a>
+            <a href="#track-order" class="btn-outline">Track Order</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide" style="--bg: linear-gradient(135deg, #10261e 0%, #0A1F18 60%, #241d09 100%);">
+        <div class="slide-inner">
+          <p class="eyebrow">02 / Everyday Luxury & Lifestyle</p>
+          <h2>Curated Lifestyle Essentials</h2>
+          <p class="hero-sub">From signature home & living pieces to refined accessories and daily wear crafted to last.</p>
+          <div class="hero-actions">
+            <button class="btn-gold slide-cat-btn" data-cat="lifestyle">Shop Lifestyle</button>
+            <a href="#bespoke" class="btn-outline">Custom Request</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide" style="--bg: linear-gradient(135deg, #06140f 0%, #0f2c22 65%, #2b2209 100%);">
+        <div class="slide-inner">
+          <p class="eyebrow">03 / Instant Concierge & Guest Checkout</p>
+          <h2>Seamless Order & Live Support</h2>
+          <p class="hero-sub">Order in seconds without an account, track your parcel live, or chat directly on WhatsApp.</p>
+          <div class="hero-actions">
+            <a id="slide-wa-btn" target="_blank" class="btn-gold">Order via WhatsApp</a>
+            <button class="btn-outline" id="slide-notif-btn">View Alerts</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="slide-arrow prev" id="prev-slide" aria-label="Previous slide">&#10094;</button>
+    <button class="slide-arrow next" id="next-slide" aria-label="Next slide">&#10095;</button>
+    <div class="slide-dots" id="slide-dots"></div>
   </section>
 
-  <!-- Filter & Product Grid -->
-  <section id="collections" class="section container">
+  <!-- Search & Category Showcase -->
+  <section id="collections" class="section container reveal-on-scroll">
     <div class="section-header">
-      <h2>Curated Pieces</h2>
-      <div class="filter-tabs">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="women">Women</button>
-        <button class="filter-btn" data-filter="men">Men</button>
+      <div>
+        <p class="eyebrow-dark">Complete Catalog</p>
+        <h2>Dresses, Lifestyle & Products</h2>
+      </div>
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="product-search"
+          placeholder="Search dress, panjabi, lifestyle, bag..."
+          aria-label="Search products"
+        />
+        <button id="clear-search-btn" class="clear-btn hidden" title="Clear search">&times;</button>
       </div>
     </div>
+
+    <div class="category-bar" id="category-bar">
+      <button class="filter-btn active" data-filter="all">All Products</button>
+      <button class="filter-btn" data-filter="women">Women Dresses</button>
+      <button class="filter-btn" data-filter="men">Men Wear</button>
+      <button class="filter-btn" data-filter="lifestyle">Lifestyle</button>
+      <button class="filter-btn" data-filter="accessories">Accessories</button>
+      <button class="filter-btn" data-filter="footwear">Footwear</button>
+      <button class="filter-btn" data-filter="fragrance">Fragrance & Care</button>
+    </div>
+
+    <div class="catalog-meta-bar">
+      <span id="result-count">Showing all pieces</span>
+      <select id="sort-select" class="sort-select" aria-label="Sort products">
+        <option value="featured">Sort: Featured</option>
+        <option value="discount">Biggest Discount</option>
+        <option value="sold">Most Sold</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+      </select>
+    </div>
+
     <div id="product-grid" class="product-grid"></div>
   </section>
 
-  <!-- Bespoke / Direct Message Form -->
-  <section id="bespoke" class="section emerald-band">
+  <!-- Live Order Tracker Section -->
+  <section id="track-order" class="section tracker-band reveal-on-scroll">
+    <div class="container">
+      <div class="tracker-card">
+        <div>
+          <p class="eyebrow-dark">Real-Time Delivery Status</p>
+          <h2>Track Your Ahabib Order</h2>
+          <p class="muted-text">Enter your Order ID (shown after checkout) or your phone number to check live order progress.</p>
+        </div>
+        <form id="track-order-form" class="tracker-form">
+          <input type="text" id="track-query" placeholder="Order ID or Phone (e.g., 017...)" required />
+          <button type="submit" class="btn-gold">Track Now</button>
+        </form>
+        <div id="track-result" class="track-result hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bespoke & Direct Studio Form -->
+  <section id="bespoke" class="section emerald-band reveal-on-scroll">
     <div class="container bespoke-box">
       <div>
         <p class="eyebrow">Atelier & Custom Orders</p>
-        <h2>Bespoke Tailoring</h2>
-        <p>Need custom measurements, bridal embroidery, or bulk styling? Send a direct note to our studio or chat live on WhatsApp & Messenger.</p>
+        <h2>Bespoke & Concierge</h2>
+        <p>Need custom sizing, festive dressing, lifestyle sourcing, or bulk gifting? Send a studio message or reach us immediately on WhatsApp and Messenger.</p>
         <div class="direct-chat-row">
           <a id="wa-direct-link" target="_blank" class="btn-gold">Chat on WhatsApp</a>
           <a id="msg-direct-link" target="_blank" class="btn-outline">Messenger</a>
@@ -65,30 +197,76 @@
         <h3>Send a Studio Message</h3>
         <input type="text" id="inq-name" placeholder="Your Full Name" required />
         <input type="tel" id="inq-phone" placeholder="Phone / WhatsApp Number" required />
-        <textarea id="inq-message" rows="3" placeholder="Tell us the outfit name, size, or custom request..." required></textarea>
+        <textarea id="inq-message" rows="3" placeholder="Tell us the dress/product name, size, or custom request..." required></textarea>
         <button type="submit" class="btn-gold full-width">Send Message</button>
         <p id="inq-status" class="status-text"></p>
       </form>
     </div>
   </section>
 
-  <!-- Footer -->
+  <!-- Updated Luxury Footer -->
   <footer id="contact" class="footer">
-    <div class="container footer-inner">
-      <div>
+    <div class="container footer-grid">
+      <div class="footer-col-main">
         <div class="brand-logo" id="brand-name-footer">Ahabib</div>
-        <p class="footer-note">Refined craftsmanship. Nationwide delivery across Bangladesh.</p>
+        <p class="footer-note">Elevated apparel, modern lifestyle essentials, and refined craftsmanship delivered across Bangladesh with guest-friendly ordering and live support.</p>
+        <div class="footer-social-row">
+          <a id="footer-wa" target="_blank" class="footer-pill">WhatsApp</a>
+          <a id="footer-msg" target="_blank" class="footer-pill">Messenger</a>
+        </div>
       </div>
-      <div class="footer-links">
-        <a id="footer-wa" target="_blank">WhatsApp Support</a>
-        <a id="footer-msg" target="_blank">Facebook Messenger</a>
-        <a href="admin.html" class="admin-subtle">Staff Portal</a>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#home">Slideshow</a>
+        <a href="#collections">All Categories</a>
+        <a href="#track-order">Order Tracking</a>
+        <a href="#bespoke">Bespoke Studio</a>
       </div>
+
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <a href="#collections" class="footer-cat-link" data-cat="women">Women Dresses</a>
+        <a href="#collections" class="footer-cat-link" data-cat="men">Men Wear</a>
+        <a href="#collections" class="footer-cat-link" data-cat="lifestyle">Lifestyle</a>
+        <a href="#collections" class="footer-cat-link" data-cat="accessories">Accessories & Footwear</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Client Care & Staff</h4>
+        <button type="button" class="footer-link-btn" id="footer-open-notif">Notifications & Offers</button>
+        <button type="button" class="footer-link-btn" id="footer-open-bag">Shopping Bag</button>
+        <a href="admin.html" class="admin-subtle">Staff / Admin Portal</a>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>&copy; <span id="year-now">2026</span> Ahabib. All rights reserved.</span>
+      <span>Emerald & Gold Edition • Guest Checkout Enabled</span>
     </div>
   </footer>
 
   <!-- Floating WhatsApp Button -->
   <a id="floating-wa" target="_blank" class="floating-wa" aria-label="Chat on WhatsApp">WhatsApp</a>
+
+  <!-- Notifications Modal / Drawer -->
+  <div id="notif-modal" class="modal-overlay hidden">
+    <div class="modal-card notif-card">
+      <div class="drawer-header">
+        <div>
+          <span class="eyebrow-sm">Updates & Drops</span>
+          <h3>Notifications</h3>
+        </div>
+        <button id="close-notif-btn" class="close-btn">&times;</button>
+      </div>
+      <div id="notifications-list" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- Product Detail, Zoom & Reviews Modal -->
+  <div id="product-modal" class="modal-overlay hidden">
+    <div class="modal-card product-modal-card" id="product-modal-content"></div>
+  </div>
 
   <!-- Slide-Over Shopping Bag & Guest Checkout Drawer -->
   <div id="bag-drawer" class="drawer-overlay hidden">
@@ -118,6 +296,7 @@
           <button type="submit" class="btn-gold full-width">Confirm Order</button>
           <button type="button" id="wa-order-btn" class="btn-emerald full-width">Order Instantly via WhatsApp</button>
           <p id="order-status" class="status-text"></p>
+          <div id="last-order-receipt" class="order-receipt hidden"></div>
         </form>
       </div>
     </div>
