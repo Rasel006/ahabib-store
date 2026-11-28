@@ -1044,24 +1044,61 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
     box.innerHTML = `<p style="font-size:0.84rem; color:var(--danger);">Could not load order status right now.</p>`;
   }
 });
-
-/* Studio Inquiry */
+/* Studio Inquiry — Direct Email via FormSubmit + Optional Firestore Backup */
 document.getElementById("inquiry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+
   const status = document.getElementById("inq-status");
+  const name = document.getElementById("inq-name").value.trim();
+  const phone = document.getElementById("inq-phone").value.trim();
+  const message = document.getElementById("inq-message").value.trim();
+
+  if (!name || !phone || !message) {
+    status.textContent = "Please fill in your name, phone number, and message.";
+    return;
+  }
+
+  status.textContent = "Sending message...";
+
   try {
+    const emailRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(STORE_CONFIG.adminOrderEmail)}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        _subject: `New Studio Inquiry from ${name} (${STORE_CONFIG.brandName})`,
+        _template: "table",
+        Customer_Name: name,
+        Phone: phone,
+        Message: message,
+        Submitted_At: new Date().toISOString()
+      })
+    });
+
+    if (!emailRes.ok) {
+      throw new Error("FormSubmit request failed");
+    }
+
+    // ঐচ্ছিক ব্যাকআপ: Firestore-এও রেকর্ড রাখা (admin প্যানেলে রিপ্লাই সিস্টেম ছাড়াই)
     await addDoc(collection(db, "messages"), {
-      name: document.getElementById("inq-name").value.trim(),
-      phone: document.getElementById("inq-phone").value.trim(),
-      message: document.getElementById("inq-message").value.trim(),
+      name,
+      phone,
+      message,
+      channel: "direct_email",
       createdAt: serverTimestamp()
     });
+
     e.target.reset();
-    status.textContent = "Message sent! Our team will reach out shortly.";
+    status.textContent = "Message sent via email! Our team will reach out shortly.";
   } catch (err) {
+    console.error("Studio inquiry error:", err);
     status.textContent = "Could not send message. Please tap WhatsApp above.";
   }
 });
+
+
 
 /* Navigation, Search, Sort & Modals */
 function setActiveCategoryTab(cat) {
