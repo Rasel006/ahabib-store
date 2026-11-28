@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahabib — Multi-Admin Panel</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-box { max-width: 720px; margin: 28px auto; padding: 18px; }
+    .admin-card { background: #fff; border: 1px solid #E2DDD2; border-radius: 6px; padding: 16px; margin-bottom: 18px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { background: #0A1F18; color: #D4AF37; padding: 3px 9px; border-radius: 12px; font-size: 0.75rem; }
+    .danger-btn { background: #9E2A2B; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand-logo">Ahabib Admin</a>
+    <button id="logout-btn" class="btn-outline hidden">Sign Out</button>
+  </header>
+
+  <main class="admin-box">
+    <section id="login-section" class="admin-card">
+      <h2>Authorized Staff Sign In</h2>
+      <p style="font-size:0.85rem; margin-bottom:12px;">Only whitelisted admin accounts can manage products and orders.</p>
+      <form id="admin-login-form" class="checkout-form">
+        <input type="email" id="admin-email" placeholder="Admin Email" required />
+        <input type="password" id="admin-pass" placeholder="Password" required />
+        <button type="submit" class="btn-gold">Sign In</button>
+        <p id="login-msg" class="status-text"></p>
+      </form>
+    </section>
+
+    <div id="dashboard-section" class="hidden">
+      <section class="admin-card">
+        <h3>Add New Outfit</h3>
+        <form id="add-product-form" class="checkout-form" style="margin-top:10px;">
+          <input type="text" id="prod-name" placeholder="Outfit Name (e.g., Emerald Zari Gown)" required />
+          <select id="prod-cat">
+            <option value="women">Women</option>
+            <option value="men">Men</option>
+          </select>
+          <input type="number" id="prod-price" placeholder="Price in BDT (e.g., 6500)" required />
+          <input type="url" id="prod-img" placeholder="Direct Image URL (https://...)" required />
+          <button type="submit" class="btn-gold">Publish to Store</button>
+        </form>
+      </section>
+
+      <section class="admin-card">
+        <h3>Customer Orders</h3>
+        <div id="orders-list" style="margin-top:10px;"></div>
+      </section>
+
+      <section class="admin-card">
+        <h3>Bespoke & Contact Messages</h3>
+        <div id="messages-list" style="margin-top:10px;"></div>
+      </section>
+
+      <section class="admin-card">
+        <h3>Live Catalog</h3>
+        <div id="admin-products-list" style="margin-top:10px;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, serverTimestamp, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyCn2QXgW6vMgcR4EBEhj7s6iavvnfCVINQ",
+  authDomain: "ahabib-store.firebaseapp.com",
+  projectId: "ahabib-store",
+  storageBucket: "ahabib-store.firebasestorage.app",
+  messagingSenderId: "579103995347",
+  appId: "1:579103995347:web:d50855dc68ea3f54da2b26",
+  measurementId: "G-7PXD945CTR"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById("login-section").classList.remove("hidden");
+        document.getElementById("dashboard-section").classList.add("hidden");
+        document.getElementById("logout-btn").classList.add("hidden");
+        return;
+      }
+
+      const adminSnap = await getDoc(doc(db, "admins", user.uid));
+      if (!adminSnap.exists()) {
+        document.getElementById("login-msg").textContent = `Access denied. Ask the owner to add UID: ${user.uid}`;
+        await signOut(auth);
+        return;
+      }
+
+      document.getElementById("login-section").classList.add("hidden");
+      document.getElementById("dashboard-section").classList.remove("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
+      loadDashboardData();
+    });
+
+    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("admin-email").value.trim(),
+          document.getElementById("admin-pass").value
+        );
+      } catch (err) {
+        document.getElementById("login-msg").textContent = "Invalid email or password.";
+      }
+    });
+
+    document.getElementById("logout-btn").onclick = () => signOut(auth);
+
+    document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "products"), {
+        name: document.getElementById("prod-name").value.trim(),
+        category: document.getElementById("prod-cat").value,
+        price: Number(document.getElementById("prod-price").value),
+        image: document.getElementById("prod-img").value.trim(),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      loadDashboardData();
+    });
+
+    window.markDelivered = async (id) => {
+      await updateDoc(doc(db, "orders", id), { status: "Delivered" });
+      loadDashboardData();
+    };
+
+    window.deleteProduct = async (id) => {
+      await deleteDoc(doc(db, "products", id));
+      loadDashboardData();
+    };
+
+    async function loadDashboardData() {
+      const ordersSnap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
+      document.getElementById("orders-list").innerHTML = ordersSnap.docs.map(d => {
+        const o = d.data();
+        const itemsText = (o.items || []).map(i => `${i.name} (${i.size}) x${i.qty}`).join(", ");
+        return `
+          <div style="border-bottom:1px solid #eee; padding:10px 0;">
+            <div class="row-between">
+              <strong>${o.customerName} (${o.customerPhone})</strong>
+              <span class="badge">${o.status}</span>
+            </div>
+            <p style="font-size:0.85rem;">${itemsText} — <strong>৳${o.totalAmount}</strong> (${o.paymentMethod})</p>
+            <p style="font-size:0.8rem; color:#555;">Address: ${o.address}</p>
+            ${o.status !== "Delivered" ? `<button class="btn-gold" style="margin-top:6px; padding:5px 10px;" onclick="window.markDelivered('${d.id}')">Mark Delivered</button>` : ""}
+          </div>
+        `;
+      }).join("") || "<p>No orders yet.</p>";
+
+      const msgSnap = await getDocs(query(collection(db, "messages"), orderBy("createdAt", "desc")));
+      document.getElementById("messages-list").innerHTML = msgSnap.docs.map(d => {
+        const m = d.data();
+        return `<div style="border-bottom:1px solid #eee; padding:8px 0;"><strong>${m.name}</strong> (${m.phone})<br/><small>${m.message}</small></div>`;
+      }).join("") || "<p>No messages yet.</p>";
+
+      const prodSnap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
+      document.getElementById("admin-products-list").innerHTML = prodSnap.docs.map(d => {
+        const p = d.data();
+        return `
+          <div class="row-between" style="border-bottom:1px solid #eee; padding:8px 0;">
+            <span>${p.name} — ৳${p.price}</span>
+            <button class="danger-btn" onclick="window.deleteProduct('${d.id}')">Delete</button>
+          </div>
+        `;
+      }).join("") || "<p>No custom products added yet.</p>";
+    }
+  </script>
+</body>
+</html>

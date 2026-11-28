@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Ahabib — Luxury Apparel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="navbar">
+    <a href="#" class="brand-logo" id="brand-name-header">Ahabib</a>
+    <nav class="nav-links">
+      <a href="#collections">Collections</a>
+      <a href="#bespoke">Bespoke</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="bag-btn" id="open-bag-btn">
+      Bag (<span id="bag-count">0</span>)
+    </button>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Signature Editorial Collection</p>
+      <h1 id="hero-headline">Timeless Elegance</h1>
+      <p class="hero-sub">Handcrafted silhouettes tailored in deep emerald and warm gold accents.</p>
+      <div class="hero-actions">
+        <a href="#collections" class="btn-gold">Shop Collection</a>
+        <a href="#bespoke" class="btn-outline">Custom Inquiry</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Product Grid -->
+  <section id="collections" class="section container">
+    <div class="section-header">
+      <h2>Curated Pieces</h2>
+      <div class="filter-tabs">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="women">Women</button>
+        <button class="filter-btn" data-filter="men">Men</button>
+      </div>
+    </div>
+    <div id="product-grid" class="product-grid"></div>
+  </section>
+
+  <!-- Bespoke / Direct Message Form -->
+  <section id="bespoke" class="section emerald-band">
+    <div class="container bespoke-box">
+      <div>
+        <p class="eyebrow">Atelier & Custom Orders</p>
+        <h2>Bespoke Tailoring</h2>
+        <p>Need custom measurements, bridal embroidery, or bulk styling? Send a direct note to our studio or chat live on WhatsApp & Messenger.</p>
+        <div class="direct-chat-row">
+          <a id="wa-direct-link" target="_blank" class="btn-gold">Chat on WhatsApp</a>
+          <a id="msg-direct-link" target="_blank" class="btn-outline">Messenger</a>
+        </div>
+      </div>
+      <form id="inquiry-form" class="card-form">
+        <h3>Send a Studio Message</h3>
+        <input type="text" id="inq-name" placeholder="Your Full Name" required />
+        <input type="tel" id="inq-phone" placeholder="Phone / WhatsApp Number" required />
+        <textarea id="inq-message" rows="3" placeholder="Tell us the outfit name, size, or custom request..." required></textarea>
+        <button type="submit" class="btn-gold full-width">Send Message</button>
+        <p id="inq-status" class="status-text"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand-logo" id="brand-name-footer">Ahabib</div>
+        <p class="footer-note">Refined craftsmanship. Nationwide delivery across Bangladesh.</p>
+      </div>
+      <div class="footer-links">
+        <a id="footer-wa" target="_blank">WhatsApp Support</a>
+        <a id="footer-msg" target="_blank">Facebook Messenger</a>
+        <a href="admin.html" class="admin-subtle">Staff Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a id="floating-wa" target="_blank" class="floating-wa" aria-label="Chat on WhatsApp">WhatsApp</a>
+
+  <!-- Slide-Over Shopping Bag & Guest Checkout Drawer -->
+  <div id="bag-drawer" class="drawer-overlay hidden">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3>Your Shopping Bag</h3>
+        <button id="close-bag-btn" class="close-btn">&times;</button>
+      </div>
+
+      <div id="bag-items" class="bag-items"></div>
+
+      <div class="bag-summary">
+        <div class="subtotal-row">
+          <span>Subtotal</span>
+          <strong id="bag-subtotal">৳0</strong>
+        </div>
+
+        <form id="checkout-form" class="checkout-form">
+          <h4>Guest Delivery Details</h4>
+          <input type="text" id="cust-name" placeholder="Full Name *" required />
+          <input type="tel" id="cust-phone" placeholder="Mobile Number (e.g., 017...) *" required />
+          <textarea id="cust-address" rows="2" placeholder="Full Delivery Address (Area, City) *" required></textarea>
+          <select id="payment-method">
+            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+            <option value="bKash / Nagad">bKash / Nagad Send Money</option>
+          </select>
+          <button type="submit" class="btn-gold full-width">Confirm Order</button>
+          <button type="button" id="wa-order-btn" class="btn-emerald full-width">Order Instantly via WhatsApp</button>
+          <p id="order-status" class="status-text"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
