@@ -18,18 +18,18 @@ import {
 const STORE_CONFIG = {
   brandName: "Ahabib",
   currency: "৳",
-  whatsappNumber: "8801700000000", // Replace with your WhatsApp number (880..., no +)
-  messengerUsername: "ahabibclothing", // Replace with your Facebook Page username
+  whatsappNumber: "8801307013788", // Replace with your WhatsApp number (880..., no +)
+  messengerUsername: "rizumohammadrussell.env", // Replace with your Facebook Page username
   heroHeadline: "Timeless Elegance",
   dhakaDeliveryCharge: 60,
   outsideDhakaDeliveryCharge: 100,
   paymentNumbers: {
-    bkash: "01700-000000",
-    nagad: "01800-000000",
-    rocket: "01900-000000"
+    bkash: "01307013788",
+    nagad: "01824218467",
+    rocket: "01824218467"
   },
   // Direct email alert when a customer submits a web order request (NOT sent on WhatsApp orders)
-  adminOrderEmail: "your-admin-email@example.com",
+  adminOrderEmail: "rizurasel.cse@gmail.com",
   adminDashboardUrl: "https://rasel006.github.io/ahabib-store/admin.html"
 };
 
@@ -858,7 +858,6 @@ document.getElementById("checkout-form").addEventListener("submit", async (e) =>
       createdAt: serverTimestamp()
     });
 
-    // Deduct stock immediately on confirmed checkout submission
     for (const item of bag) {
       if (!item.isStarter && item.id) {
         updateDoc(doc(db, "products", item.id), {
@@ -874,7 +873,6 @@ document.getElementById("checkout-form").addEventListener("submit", async (e) =>
       }
     }
 
-    // Send direct email notification ONLY for web order requests (not WhatsApp orders)
     sendDirectAdminOrderEmail(orderData);
 
     bag = [];
@@ -1045,20 +1043,51 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
   }
 });
 
-/* Studio Inquiry */
+/* Studio Inquiry — Direct Email via FormSubmit + Optional Firestore Backup */
 document.getElementById("inquiry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const status = document.getElementById("inq-status");
+  const name = document.getElementById("inq-name").value.trim();
+  const phone = document.getElementById("inq-phone").value.trim();
+  const message = document.getElementById("inq-message").value.trim();
+
+  if (!name || !phone || !message) {
+    status.textContent = "Please fill in your name, phone number, and message.";
+    return;
+  }
+
+  status.textContent = "Sending message...";
+
   try {
+    if (STORE_CONFIG.adminOrderEmail) {
+      const emailRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(STORE_CONFIG.adminOrderEmail)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: `New Studio Inquiry from ${name} (${STORE_CONFIG.brandName})`,
+          Customer_Name: name,
+          Phone: phone,
+          Message: message,
+          Submitted_At: new Date().toISOString()
+        })
+      });
+      if (!emailRes.ok) {
+        throw new Error("Email dispatch failed");
+      }
+    }
+
     await addDoc(collection(db, "messages"), {
-      name: document.getElementById("inq-name").value.trim(),
-      phone: document.getElementById("inq-phone").value.trim(),
-      message: document.getElementById("inq-message").value.trim(),
+      name,
+      phone,
+      message,
+      channel: "direct_email",
       createdAt: serverTimestamp()
     });
+
     e.target.reset();
-    status.textContent = "Message sent! Our team will reach out shortly.";
+    status.textContent = "Message sent via email! Our team will reach out shortly.";
   } catch (err) {
+    console.error("Studio inquiry error:", err);
     status.textContent = "Could not send message. Please tap WhatsApp above.";
   }
 });
