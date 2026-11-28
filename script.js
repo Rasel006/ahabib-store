@@ -20,7 +20,17 @@ const STORE_CONFIG = {
   currency: "৳",
   whatsappNumber: "8801307013788", // Replace with your WhatsApp number (880..., no +)
   messengerUsername: "rizumohammadrussell.env", // Replace with your Facebook Page username
-  heroHeadline: "Timeless Elegance"
+  heroHeadline: "Timeless Elegance",
+  dhakaDeliveryCharge: 60,
+  outsideDhakaDeliveryCharge: 100,
+  paymentNumbers: {
+    bkash: "01307013788",
+    nagad: "01824218467",
+    rocket: "01824218467"
+  },
+  // Direct email alert when a customer submits a web order request (NOT sent on WhatsApp orders)
+  adminOrderEmail: "rizurasel.cse@gmail.com",
+  adminDashboardUrl: "https://rasel006.github.io/ahabib-store/admin.html"
 };
 
 const firebaseConfig = {
@@ -36,126 +46,176 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+// Dress / wear categories that display size selection
+const DRESS_CATEGORIES = new Set([
+  "men-shirt",
+  "panjabi",
+  "t-shirt",
+  "long-pant",
+  "underwear",
+  "women",
+  "baby"
+]);
+
 const STARTER_PRODUCTS = [
   {
     id: "p1",
-    name: "Emerald Zari Gown",
-    category: "women",
-    price: 6500,
-    compareAtPrice: 7800,
-    sold: 48,
-    description: "Floor-grazing festive gown in deep emerald silk blend with hand-worked gold zari motifs and breathable inner lining.",
-    image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80",
-    reviews: [
-      { author: "Nusrat J.", rating: 5, comment: "Rich fabric and exact fitting. Got so many compliments!" },
-      { author: "Tania R.", rating: 5, comment: "Gold zari detailing looks even better in person." }
-    ]
+    name: "Executive Poplin Men Shirt",
+    category: "men-shirt",
+    price: 1850,
+    compareAtPrice: 2200,
+    stock: 18,
+    sold: 54,
+    description: "Crisp cotton-blend tailored shirt with refined collar and clean cuffs.",
+    image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=80",
+    reviews: [{ author: "Nabil H.", rating: 5, comment: "Sharp fit and comfortable fabric." }]
   },
   {
     id: "p2",
-    name: "Royal Velvet Sherwani",
-    category: "men",
-    price: 8200,
-    compareAtPrice: 9500,
-    sold: 31,
-    description: "Structured evening sherwani crafted from plush velvet with subtle antique gold collar accents.",
-    image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=800&q=80",
-    reviews: [
-      { author: "Tanvir H.", rating: 5, comment: "Very regal cut and comfortable for long events." }
-    ]
+    name: "Royal Embroidered Panjabi",
+    category: "panjabi",
+    price: 3200,
+    compareAtPrice: 3800,
+    stock: 12,
+    sold: 78,
+    description: "Classic panjabi with subtle tonal embroidery for festive and Friday wear.",
+    image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80",
+    reviews: [{ author: "Rafiul K.", rating: 5, comment: "Great stitching and breathable weave." }]
   },
   {
     id: "p3",
-    name: "Gold Embroidered Silk Set",
-    category: "women",
-    price: 5400,
-    compareAtPrice: 6200,
-    sold: 64,
-    description: "Three-piece luxury ensemble featuring fluid drape, delicate gold threadwork, and matching dupatta.",
-    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=800&q=80",
-    reviews: [
-      { author: "Farhana M.", rating: 4, comment: "Lightweight and classy. Fast delivery too." }
-    ]
+    name: "Heavyweight Luxury T-Shirt",
+    category: "t-shirt",
+    price: 1150,
+    compareAtPrice: 1400,
+    stock: 25,
+    sold: 112,
+    description: "Soft combed cotton t-shirt that keeps its shape wash after wash.",
+    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80",
+    reviews: [{ author: "Sabbir M.", rating: 5, comment: "Thick fabric, feels premium." }]
   },
   {
     id: "p4",
-    name: "Artisan Tailored Panjabi",
-    category: "men",
-    price: 3800,
-    compareAtPrice: 4400,
-    sold: 92,
-    description: "Crisp handloom-inspired panjabi with concealed placket and clean tailored shoulders for day-to-night wear.",
-    image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80",
-    reviews: [
-      { author: "Rafiul K.", rating: 5, comment: "Best everyday panjabi in my wardrobe." }
-    ]
+    name: "Tailored Chino Long Pant",
+    category: "long-pant",
+    price: 2150,
+    compareAtPrice: 2500,
+    stock: 15,
+    sold: 46,
+    description: "Stretch-comfort long pant cut for smart daily wear and travel.",
+    image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&q=80",
+    reviews: [{ author: "Imran D.", rating: 4, comment: "Clean taper and nice stretch." }]
   },
   {
     id: "p5",
-    name: "Amber & Cedar Lifestyle Diffuser Set",
-    category: "lifestyle",
-    price: 2650,
-    compareAtPrice: 3200,
-    sold: 53,
-    description: "Warm amber, cedarwood, and gold-cap glass vessel designed to elevate living spaces, study rooms, and lounges.",
-    image: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?w=800&q=80",
-    reviews: [
-      { author: "Mahira S.", rating: 5, comment: "Calming luxury aroma without being overpowering." }
-    ]
+    name: "Breathable Bamboo Trunk Underwear",
+    category: "underwear",
+    price: 750,
+    compareAtPrice: 900,
+    stock: 32,
+    sold: 89,
+    description: "Tag-free, moisture-wicking waistband trunk designed for all-day comfort.",
+    image: "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?w=800&q=80",
+    reviews: [{ author: "Tanvir H.", rating: 5, comment: "Very soft and non-irritating." }]
   },
   {
     id: "p6",
-    name: "Heritage Leather Weekender & Card Set",
-    category: "accessories",
-    price: 4900,
-    compareAtPrice: 5600,
-    sold: 27,
-    description: "Full-grain structured carryall with brass hardware, ideal for short escapes, work commutes, and gifting.",
-    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80",
-    reviews: [
-      { author: "Saif A.", rating: 5, comment: "Strong zippers and clean stitching." }
-    ]
+    name: "Emerald Zari Festive Dress",
+    category: "women",
+    price: 6500,
+    compareAtPrice: 7800,
+    stock: 9,
+    sold: 63,
+    description: "Elegant women dress in rich emerald drape with delicate gold zari accents.",
+    image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80",
+    reviews: [{ author: "Nusrat J.", rating: 5, comment: "Stunning color and drape." }]
   },
   {
     id: "p7",
-    name: "Obsidian & Gold Loafer Edit",
-    category: "footwear",
-    price: 4300,
-    compareAtPrice: 4900,
-    sold: 39,
-    description: "Supple cushioned dress loafers finished with a minimal gold bar detail for effortless smart styling.",
-    image: "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=800&q=80",
-    reviews: [
-      { author: "Imran D.", rating: 4, comment: "Soft insole, easy to wear all day." }
-    ]
+    name: "Soft Organic Baby Dress & Romper Set",
+    category: "baby",
+    price: 1650,
+    compareAtPrice: 1950,
+    stock: 20,
+    sold: 58,
+    description: "Ultra-gentle baby dress set made for delicate skin with easy snap closure.",
+    image: "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=800&q=80",
+    reviews: [{ author: "Farhana M.", rating: 5, comment: "So soft for little ones!" }]
   },
   {
     id: "p8",
-    name: "Oud Gold Extrait Reserve",
-    category: "fragrance",
-    price: 3450,
-    compareAtPrice: 4000,
-    sold: 71,
-    description: "Long-lasting woody-amber signature scent blended with warm spice and smooth sandalwood base notes.",
-    image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=800&q=80",
-    reviews: [
-      { author: "Zarin T.", rating: 5, comment: "Stays on clothes for hours. Packaging is premium." }
-    ]
+    name: "Amber & Cedar Lifestyle Set",
+    category: "lifestyle",
+    price: 2650,
+    compareAtPrice: 3200,
+    stock: 14,
+    sold: 41,
+    description: "Refined lifestyle home piece for warm ambiance and modern living spaces.",
+    image: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?w=800&q=80",
+    reviews: [{ author: "Mahira S.", rating: 5, comment: "Makes the room feel cozy." }]
+  },
+  {
+    id: "p9",
+    name: "Smart Fitness & Call Device Watch",
+    category: "device",
+    price: 4200,
+    compareAtPrice: 4900,
+    stock: 8,
+    sold: 37,
+    description: "Sleek smart device with bright display, health tracking, and long battery life.",
+    image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800&q=80",
+    reviews: [{ author: "Saif A.", rating: 4, comment: "Smooth UI and good battery backup." }]
+  },
+  {
+    id: "p10",
+    name: "MagSafe Braided Mobile Charger & Power Kit",
+    category: "mobile-accessories",
+    price: 1490,
+    compareAtPrice: 1750,
+    stock: 28,
+    sold: 84,
+    description: "Fast-charging mobile accessory bundle with reinforced cable and surge protection.",
+    image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&q=80",
+    reviews: [{ author: "Rohan M.", rating: 5, comment: "Charges quickly without heating up." }]
+  },
+  {
+    id: "p11",
+    name: "Aluminum Laptop Stand & USB-C Hub",
+    category: "laptop-accessories",
+    price: 2850,
+    compareAtPrice: 3300,
+    stock: 11,
+    sold: 49,
+    description: "Ergonomic laptop accessory elevating screen angle with multi-port connectivity.",
+    image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80",
+    reviews: [{ author: "Adnan B.", rating: 5, comment: "Sturdy metal build for daily desk work." }]
+  },
+  {
+    id: "p12",
+    name: "Heritage Leather Bag",
+    category: "leather-bag",
+    price: 4900,
+    compareAtPrice: 5600,
+    stock: 0,
+    sold: 66,
+    description: "Structured leather bag with brass hardware and spacious interior compartments.",
+    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80",
+    reviews: [{ author: "Zarin T.", rating: 5, comment: "Classic leather bag, high quality." }]
   }
 ];
 
 const DEFAULT_NOTIFICATIONS = [
   {
     id: "n1",
-    title: "Signature Festive & Lifestyle Drop Live",
-    message: "New dresses, home lifestyle pieces, and gold-accented essentials are now open for guest checkout.",
+    title: "Full Category Catalog & Dark Mode Live",
+    message: "Browse shirts, panjabis, t-shirts, long pants, underwear, women & baby wear, lifestyle, devices, and accessories.",
     time: "Today"
   },
   {
     id: "n2",
-    title: "Instant Order Tracking & WhatsApp Concierge",
-    message: "Every order generates a tracking ID you can check anytime in the Track Order section.",
-    time: "This Week"
+    title: "Delivery Charge & Order Tracking",
+    message: "Dhaka ৳60 and Outside Dhaka ৳100 via bKash, Nagad, or Rocket. Track step-by-step with your Order ID.",
+    time: "Notice"
   }
 ];
 
@@ -165,7 +225,35 @@ let activeCategory = "all";
 let searchTerm = "";
 let sortMode = "featured";
 let bag = JSON.parse(localStorage.getItem("ahabib_bag") || "[]");
+let unreadNotifCount = Number(localStorage.getItem("ahabib_unread_notifs") || "2");
 let currentSlide = 0;
+
+/* Dark Mode Toggle */
+function initTheme() {
+  const savedTheme = localStorage.getItem("ahabib_theme") || "light";
+  applyTheme(savedTheme === "dark");
+}
+
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark-mode", isDark);
+  localStorage.setItem("ahabib_theme", isDark ? "dark" : "light");
+  const btn = document.getElementById("theme-toggle-btn");
+  if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+}
+
+function toggleTheme() {
+  const isCurrentlyDark = document.body.classList.contains("dark-mode");
+  applyTheme(!isCurrentlyDark);
+}
+
+function isDressCategory(cat) {
+  return DRESS_CATEGORIES.has((cat || "").toLowerCase());
+}
+
+function getDeliveryCharge() {
+  const zone = document.getElementById("delivery-zone")?.value || "dhaka";
+  return zone === "outside" ? STORE_CONFIG.outsideDhakaDeliveryCharge : STORE_CONFIG.dhakaDeliveryCharge;
+}
 
 function getCombinedCatalog() {
   const map = new Map();
@@ -190,6 +278,14 @@ function getAverageRating(p) {
   return { avg: (sum / list.length).toFixed(1), count: list.length };
 }
 
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function initBrandAndLinks() {
   document.getElementById("page-title").textContent = `${STORE_CONFIG.brandName} — Luxury Apparel & Lifestyle`;
   document.getElementById("brand-name-header").textContent = STORE_CONFIG.brandName;
@@ -197,7 +293,11 @@ function initBrandAndLinks() {
   document.getElementById("hero-headline").textContent = STORE_CONFIG.heroHeadline;
   document.getElementById("year-now").textContent = new Date().getFullYear();
 
-  const waUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(`Hello ${STORE_CONFIG.brandName}, I would like to know more about your dresses and lifestyle products.`)}`;
+  document.getElementById("pay-bkash-display").textContent = STORE_CONFIG.paymentNumbers.bkash;
+  document.getElementById("pay-nagad-display").textContent = STORE_CONFIG.paymentNumbers.nagad;
+  document.getElementById("pay-rocket-display").textContent = STORE_CONFIG.paymentNumbers.rocket;
+
+  const waUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(`Hello ${STORE_CONFIG.brandName}, I would like to inquire about a product.`)}`;
   const msgUrl = `https://m.me/${STORE_CONFIG.messengerUsername}`;
 
   ["wa-direct-link", "footer-wa", "floating-wa", "slide-wa-btn"].forEach(id => {
@@ -210,7 +310,6 @@ function initBrandAndLinks() {
   });
 }
 
-/* Slideshow */
 function initSlideshow() {
   const track = document.getElementById("slides-track");
   const dotsWrap = document.getElementById("slide-dots");
@@ -235,7 +334,6 @@ function initSlideshow() {
   setInterval(() => goToSlide(currentSlide + 1), 5500);
 }
 
-/* Scroll Animations */
 function initScrollAnimations() {
   const observer = new IntersectionObserver(
     entries => {
@@ -243,27 +341,36 @@ function initScrollAnimations() {
         if (entry.isIntersecting) entry.target.classList.add("visible");
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.08 }
   );
   document.querySelectorAll(".reveal-on-scroll").forEach(el => observer.observe(el));
 }
 
-/* Realtime Firestore Listeners */
+function listenAboutRealtime() {
+  try {
+    onSnapshot(doc(db, "settings", "about"), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.title) document.getElementById("about-title").textContent = data.title;
+        if (data.body) document.getElementById("about-body").textContent = data.body;
+      }
+    });
+  } catch (e) {}
+}
+
 function listenCatalogRealtime() {
   try {
     const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snap) => {
       firestoreProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProducts();
-    }, (err) => {
-      console.error("Products listener error:", err);
-      renderProducts();
-    });
+    }, () => renderProducts());
   } catch (e) {
     renderProducts();
   }
 }
 
+let firstNotifSnapshot = true;
 function listenNotificationsRealtime() {
   try {
     const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
@@ -278,6 +385,11 @@ function listenNotificationsRealtime() {
             time: data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString() : "Just now"
           };
         });
+        if (!firstNotifSnapshot) {
+          unreadNotifCount = Math.min(99, unreadNotifCount + 1);
+          localStorage.setItem("ahabib_unread_notifs", String(unreadNotifCount));
+        }
+        firstNotifSnapshot = false;
       }
       renderNotifications();
     }, () => renderNotifications());
@@ -286,10 +398,20 @@ function listenNotificationsRealtime() {
   }
 }
 
-function renderNotifications() {
+function updateNotifBadgeUI() {
   const badge = document.getElementById("notif-badge");
-  if (badge) badge.textContent = notifications.length;
+  if (!badge) return;
+  if (unreadNotifCount > 0) {
+    badge.textContent = String(unreadNotifCount);
+    badge.classList.remove("hidden");
+  } else {
+    badge.textContent = "0";
+    badge.classList.add("hidden");
+  }
+}
 
+function renderNotifications() {
+  updateNotifBadgeUI();
   const listEl = document.getElementById("notifications-list");
   if (!listEl) return;
 
@@ -302,12 +424,11 @@ function renderNotifications() {
   `).join("");
 }
 
-function escapeHtml(str = "") {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+function openNotificationsModal() {
+  unreadNotifCount = 0;
+  localStorage.setItem("ahabib_unread_notifs", "0");
+  updateNotifBadgeUI();
+  document.getElementById("notif-modal").classList.remove("hidden");
 }
 
 function renderProducts() {
@@ -332,17 +453,19 @@ function renderProducts() {
     list.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
   } else if (sortMode === "sold") {
     list.sort((a, b) => (Number(b.sold) || 0) - (Number(a.sold) || 0));
+  } else if (sortMode === "stock") {
+    list.sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
   } else if (sortMode === "price-low") {
     list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
   } else if (sortMode === "price-high") {
     list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   }
 
-  countLabel.textContent = `Showing ${list.length} ${list.length === 1 ? "piece" : "pieces"}${activeCategory !== "all" ? ` in ${activeCategory}` : ""}`;
+  countLabel.textContent = `Showing ${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
 
   if (!list.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; padding:28px; border-radius:10px; text-align:center; border:1px solid var(--border);">
-      <p style="font-weight:600; color:var(--emerald);">No matching dress or product found.</p>
+    grid.innerHTML = `<div style="grid-column:1/-1; background:var(--white); padding:28px; border-radius:10px; text-align:center; border:1px solid var(--border);">
+      <p style="font-weight:600; color:var(--text-dark);">No matching product found.</p>
       <button class="btn-gold" style="margin-top:10px;" id="reset-filter-btn">Show All Products</button>
     </div>`;
     const resetBtn = document.getElementById("reset-filter-btn");
@@ -362,7 +485,10 @@ function renderProducts() {
   grid.innerHTML = list.map(p => {
     const discount = getDiscountPercent(p);
     const soldCount = Number(p.sold) || 0;
+    const stockCount = Math.max(0, Number(p.stock ?? 0));
+    const isOut = stockCount <= 0;
     const { avg, count } = getAverageRating(p);
+    const showSize = isDressCategory(p.category);
     const safeImg = p.image || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80";
 
     return `
@@ -370,17 +496,21 @@ function renderProducts() {
         <div class="img-stage" onclick="window.openProductModal('${p.id}')">
           <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" loading="lazy" />
           ${discount > 0 ? `<span class="discount-badge">-${discount}% OFF</span>` : ""}
-          <span class="zoom-pill">🔍 View & Zoom</span>
+          ${isOut ? `<span class="stock-out-badge">Stock Out</span>` : ""}
+          <span class="zoom-pill">🔍 Zoom</span>
         </div>
 
         <div class="product-info">
           <div>
             <div class="top-meta">
-              <span class="product-cat">${escapeHtml(p.category || "collection")}</span>
+              <span class="product-cat">${escapeHtml(p.category || "lifestyle")}</span>
               <span class="sold-tag">${soldCount} sold</span>
             </div>
 
             <h3 class="product-title" onclick="window.openProductModal('${p.id}')">${escapeHtml(p.name)}</h3>
+            <div class="stock-line ${isOut ? "out" : ""}">
+              ${isOut ? "Not Available — Stock Out (0)" : `Stock Available: ${stockCount}`}
+            </div>
             <p class="product-desc">${escapeHtml(p.description || "Refined luxury craftsmanship by Ahabib.")}</p>
 
             <div class="rating-row">
@@ -399,16 +529,19 @@ function renderProducts() {
           </div>
 
           <div>
-            <select id="size-${p.id}" class="size-select">
-              <option value="Standard">Option: Standard / Free</option>
-              <option value="S">Size: S</option>
-              <option value="M" selected>Size: M</option>
-              <option value="L">Size: L</option>
-              <option value="XL">Size: XL</option>
-            </select>
+            ${showSize ? `
+              <select id="size-${p.id}" class="size-select" ${isOut ? "disabled" : ""}>
+                <option value="S">Size: S</option>
+                <option value="M" selected>Size: M</option>
+                <option value="L">Size: L</option>
+                <option value="XL">Size: XL</option>
+              </select>
+            ` : ""}
             <div class="card-cta-row">
-              <button type="button" class="btn-gold" onclick="window.addToBag('${p.id}')">Add to Bag</button>
-              <button type="button" class="btn-ghost-sm" onclick="window.openProductModal('${p.id}')">Details</button>
+              <button type="button" class="btn-gold" onclick="window.addToBag('${p.id}')" ${isOut ? "disabled" : ""}>
+                ${isOut ? "Stock Out" : "Add to Bag"}
+              </button>
+              <button type="button" class="btn-ghost-sm" onclick="window.openProductModal('${p.id}')">View</button>
             </div>
           </div>
         </div>
@@ -417,22 +550,24 @@ function renderProducts() {
   }).join("");
 }
 
-/* Product Modal with Zoom & Reviews */
 window.openProductModal = (id) => {
   const p = getCombinedCatalog().find(item => item.id === id);
   if (!p) return;
 
   const discount = getDiscountPercent(p);
+  const stockCount = Math.max(0, Number(p.stock ?? 0));
+  const isOut = stockCount <= 0;
   const { avg, count } = getAverageRating(p);
   const reviews = Array.isArray(p.reviews) ? p.reviews : [];
+  const showSize = isDressCategory(p.category);
   const safeImg = p.image || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80";
 
   const modalCard = document.getElementById("product-modal-content");
   modalCard.innerHTML = `
     <div class="drawer-header">
       <div>
-        <span class="eyebrow-sm">${escapeHtml(p.category || "Ahabib")} • ${Number(p.sold) || 0} sold</span>
-        <h3 style="font-size:1.65rem; color:var(--emerald);">${escapeHtml(p.name)}</h3>
+        <span class="eyebrow-sm">${escapeHtml(p.category || "Ahabib")} • Stock: ${stockCount} • ${Number(p.sold) || 0} sold</span>
+        <h3 style="font-size:1.65rem; color:var(--text-dark);">${escapeHtml(p.name)}</h3>
       </div>
       <button type="button" class="close-btn" id="close-prod-modal">&times;</button>
     </div>
@@ -443,32 +578,39 @@ window.openProductModal = (id) => {
           <img id="modal-zoom-img" src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" />
         </div>
         <p style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">
-          Tap image to toggle 1.65x zoom • Full preview active
+          Tap image to zoom in/out
         </p>
       </div>
 
       <div>
         <div class="price-line">
-          <strong style="font-size:1.3rem; color:var(--emerald);">${STORE_CONFIG.currency}${Number(p.price || 0).toLocaleString()}</strong>
+          <strong style="font-size:1.3rem; color:var(--text-dark);">${STORE_CONFIG.currency}${Number(p.price || 0).toLocaleString()}</strong>
           ${Number(p.compareAtPrice) > Number(p.price)
             ? `<span class="old-price">${STORE_CONFIG.currency}${Number(p.compareAtPrice).toLocaleString()}</span>`
             : ""}
-          ${discount > 0 ? `<span class="discount-badge" style="position:static;">Save ${discount}%</span>` : ""}
+          ${discount > 0 ? `<span class="discount-badge" style="position:static;">-${discount}%</span>` : ""}
+        </div>
+
+        <div class="stock-line ${isOut ? "out" : ""}">
+          ${isOut ? "Not Available — Stock Out (0)" : `Stock Available: ${stockCount} units`}
         </div>
 
         <p style="font-size:0.85rem; color:var(--text-dark); margin-bottom:12px;">
           ${escapeHtml(p.description || "Crafted with luxury finishing and careful quality checks.")}
         </p>
 
-        <select id="modal-size-select" class="size-select">
-          <option value="Standard">Option: Standard / Free</option>
-          <option value="S">Size: S</option>
-          <option value="M" selected>Size: M</option>
-          <option value="L">Size: L</option>
-          <option value="XL">Size: XL</option>
-        </select>
+        ${showSize ? `
+          <select id="modal-size-select" class="size-select" ${isOut ? "disabled" : ""}>
+            <option value="S">Size: S</option>
+            <option value="M" selected>Size: M</option>
+            <option value="L">Size: L</option>
+            <option value="XL">Size: XL</option>
+          </select>
+        ` : ""}
 
-        <button type="button" class="btn-gold full-width" id="modal-add-bag-btn">Add to Shopping Bag</button>
+        <button type="button" class="btn-gold full-width" id="modal-add-bag-btn" ${isOut ? "disabled" : ""}>
+          ${isOut ? "Not Available (Stock Out)" : "Add to Shopping Bag"}
+        </button>
 
         <div class="reviews-box">
           <div class="rating-row">
@@ -483,17 +625,17 @@ window.openProductModal = (id) => {
                     <p style="margin-top:2px;">${escapeHtml(r.comment || "")}</p>
                   </div>
                 `).join("")
-              : `<p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">No written reviews yet. Be the first to review!</p>`}
+              : `<p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">No reviews yet.</p>`}
           </div>
 
           <form id="add-review-form" class="checkout-form" style="margin-top:8px;">
             <input type="text" id="rev-author" placeholder="Your Name" required />
             <select id="rev-rating">
-              <option value="5">5 Stars — Excellent</option>
-              <option value="4">4 Stars — Very Good</option>
-              <option value="3">3 Stars — Good</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
             </select>
-            <input type="text" id="rev-comment" placeholder="Write your review about quality or fit..." required />
+            <input type="text" id="rev-comment" placeholder="Write your review..." required />
             <button type="submit" class="btn-emerald full-width">Submit Review</button>
             <p id="rev-status" class="status-text"></p>
           </form>
@@ -509,7 +651,8 @@ window.openProductModal = (id) => {
   zoomImg.onclick = () => zoomImg.classList.toggle("zoomed");
 
   document.getElementById("modal-add-bag-btn").onclick = () => {
-    const chosenSize = document.getElementById("modal-size-select").value;
+    if (isOut) return;
+    const chosenSize = showSize ? document.getElementById("modal-size-select").value : null;
     addItemToBag(p, chosenSize);
     document.getElementById("product-modal").classList.add("hidden");
     document.getElementById("bag-drawer").classList.remove("hidden");
@@ -525,16 +668,12 @@ window.openProductModal = (id) => {
 
     if (!p.isStarter) {
       try {
-        await updateDoc(doc(db, "products", p.id), {
-          reviews: arrayUnion(newReview)
-        });
-      } catch (err) {
-        console.error(err);
-      }
+        await updateDoc(doc(db, "products", p.id), { reviews: arrayUnion(newReview) });
+      } catch (err) {}
     }
 
     p.reviews = [...reviews, newReview];
-    revStatus.textContent = "Thank you! Your review has been posted.";
+    revStatus.textContent = "Review submitted!";
     document.getElementById("modal-reviews-list").innerHTML = p.reviews.map(r => `
       <div class="review-entry">
         <strong>${escapeHtml(r.author)}</strong> — <span class="stars">${"★".repeat(Number(r.rating) || 5)}</span>
@@ -546,18 +685,33 @@ window.openProductModal = (id) => {
   });
 };
 
-/* Bag & Guest Checkout */
 function addItemToBag(product, size) {
-  const existing = bag.find(item => item.id === product.id && item.size === size);
+  const maxStock = Math.max(0, Number(product.stock ?? 0));
+  if (maxStock <= 0) {
+    alert(`${product.name} is currently Stock Out.`);
+    return;
+  }
+
+  const existing = bag.find(item => item.id === product.id && (item.size || "") === (size || ""));
+  const currentQty = existing ? existing.qty : 0;
+
+  if (currentQty + 1 > maxStock) {
+    alert(`Only ${maxStock} in stock for ${product.name}.`);
+    return;
+  }
+
   if (existing) {
     existing.qty += 1;
   } else {
     bag.push({
       id: product.id,
       name: product.name,
+      category: product.category || "lifestyle",
       price: Number(product.price) || 0,
-      size,
+      size: size || null,
       qty: 1,
+      image: product.image || "",
+      description: product.description || "",
       isStarter: Boolean(product.isStarter)
     });
   }
@@ -567,15 +721,25 @@ function addItemToBag(product, size) {
 window.addToBag = (id) => {
   const product = getCombinedCatalog().find(p => p.id === id);
   if (!product) return;
-  const sizeEl = document.getElementById(`size-${id}`);
-  const size = sizeEl ? sizeEl.value : "M";
+  const hasSize = isDressCategory(product.category);
+  const size = hasSize ? (document.getElementById(`size-${id}`)?.value || "M") : null;
   addItemToBag(product, size);
   document.getElementById("bag-drawer").classList.remove("hidden");
 };
 
 window.updateQty = (index, delta) => {
-  bag[index].qty += delta;
-  if (bag[index].qty <= 0) bag.splice(index, 1);
+  const item = bag[index];
+  if (!item) return;
+  const product = getCombinedCatalog().find(p => p.id === item.id);
+  const maxStock = Math.max(0, Number(product?.stock ?? 99));
+
+  if (delta > 0 && item.qty + 1 > maxStock) {
+    alert(`Maximum available stock is ${maxStock}.`);
+    return;
+  }
+
+  item.qty += delta;
+  if (item.qty <= 0) bag.splice(index, 1);
   saveAndRenderBag();
 };
 
@@ -583,21 +747,31 @@ function saveAndRenderBag() {
   localStorage.setItem("ahabib_bag", JSON.stringify(bag));
   const totalQty = bag.reduce((sum, i) => sum + i.qty, 0);
   const subtotal = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const zone = document.getElementById("delivery-zone")?.value || "dhaka";
+  const deliveryCharge = getDeliveryCharge();
+  const grandTotal = subtotal + deliveryCharge;
 
   document.getElementById("bag-count").textContent = totalQty;
   document.getElementById("bag-subtotal").textContent = `${STORE_CONFIG.currency}${subtotal.toLocaleString()}`;
+  document.getElementById("zone-label-text").textContent = zone === "outside" ? "Outside Dhaka" : "Dhaka";
+  document.getElementById("bag-delivery").textContent = `${STORE_CONFIG.currency}${deliveryCharge.toLocaleString()}`;
+  document.getElementById("bag-grand-total").textContent = `${STORE_CONFIG.currency}${grandTotal.toLocaleString()}`;
+  document.getElementById("pay-charge-amount").textContent = `${STORE_CONFIG.currency}${deliveryCharge.toLocaleString()}`;
 
   const container = document.getElementById("bag-items");
   if (!bag.length) {
-    container.innerHTML = `<p style="color:#666; padding:16px 0;">Your bag is currently empty.</p>`;
+    container.innerHTML = `<p style="color:var(--text-muted); padding:12px 0;">Your bag is currently empty.</p>`;
     return;
   }
 
   container.innerHTML = bag.map((item, idx) => `
     <div class="bag-item">
-      <div>
-        <strong>${escapeHtml(item.name)}</strong><br/>
-        <small>Size: ${escapeHtml(item.size)} • ${STORE_CONFIG.currency}${Number(item.price).toLocaleString()}</small>
+      <div style="display:flex; align-items:center; gap:9px;">
+        ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="bag-thumb" />` : ""}
+        <div>
+          <strong>${escapeHtml(item.name)}</strong><br/>
+          <small>${item.size ? `Size: ${escapeHtml(item.size)} • ` : ""}${STORE_CONFIG.currency}${Number(item.price).toLocaleString()}</small>
+        </div>
       </div>
       <div class="qty-controls">
         <button type="button" class="qty-btn" onclick="window.updateQty(${idx}, -1)">-</button>
@@ -608,130 +782,266 @@ function saveAndRenderBag() {
   `).join("");
 }
 
+document.getElementById("delivery-zone").addEventListener("change", saveAndRenderBag);
+
+async function sendDirectAdminOrderEmail(orderPayload) {
+  if (!STORE_CONFIG.adminOrderEmail || STORE_CONFIG.adminOrderEmail.includes("example.com")) return;
+  try {
+    await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(STORE_CONFIG.adminOrderEmail)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: `New Order Request: ${orderPayload.orderId} (${STORE_CONFIG.brandName})`,
+        Order_ID: orderPayload.orderId,
+        Customer: `${orderPayload.customerName} (${orderPayload.customerPhone})`,
+        Delivery_Zone: `${orderPayload.deliveryZone} (${STORE_CONFIG.currency}${orderPayload.deliveryCharge})`,
+        Payment: `${orderPayload.paymentMethod} | From: ${orderPayload.senderNumber} | TrxID: ${orderPayload.trxId}`,
+        Total: `${STORE_CONFIG.currency}${orderPayload.totalAmount}`,
+        Address: orderPayload.address,
+        Items: orderPayload.items.map(i => `${i.name}${i.size ? ` [${i.size}]` : ""} x${i.qty}`).join(" | "),
+        Accept_Order_Link: STORE_CONFIG.adminDashboardUrl
+      })
+    });
+  } catch (e) {
+    console.warn("Email alert dispatch note:", e);
+  }
+}
+
 document.getElementById("checkout-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const status = document.getElementById("order-status");
   const receiptBox = document.getElementById("last-order-receipt");
   if (!bag.length) {
-    status.textContent = "Please add at least one item first.";
+    status.textContent = "Please add at least one product first.";
     return;
   }
 
-  const trackingCode = `AHB-${Math.floor(100000 + Math.random() * 900000)}`;
+  const zone = document.getElementById("delivery-zone").value;
+  const deliveryCharge = getDeliveryCharge();
+  const subtotal = bag.reduce((s, i) => s + i.price * i.qty, 0);
+  const totalAmount = subtotal + deliveryCharge;
+  const orderId = `AHB-${Math.floor(100000 + Math.random() * 900000)}`;
+  const customerName = document.getElementById("cust-name").value.trim();
+  const customerPhone = document.getElementById("cust-phone").value.trim();
+  const paymentMethod = document.getElementById("payment-method").value;
+  const senderNumber = document.getElementById("sender-number").value.trim();
+  const trxId = document.getElementById("trx-id").value.trim();
+
   const orderData = {
-    trackingCode,
-    channel: "Web Guest Checkout",
-    customerName: document.getElementById("cust-name").value.trim(),
-    customerPhone: document.getElementById("cust-phone").value.trim(),
+    orderId,
+    trackingCode: orderId,
+    channel: "Web Order Request",
+    deliveryZone: zone === "outside" ? "Outside Dhaka" : "Inside Dhaka",
+    deliveryCharge,
+    subtotal,
+    totalAmount,
+    paymentMethod,
+    senderNumber,
+    trxId,
+    customerName,
+    customerPhone,
     address: document.getElementById("cust-address").value.trim(),
-    paymentMethod: document.getElementById("payment-method").value,
     items: bag,
-    totalAmount: bag.reduce((s, i) => s + i.price * i.qty, 0),
-    status: "Pending",
+    status: "Awaiting Payment Confirmation",
+    acceptedByAdmin: false,
     createdAt: serverTimestamp()
   };
 
   try {
-    const docRef = await addDoc(collection(db, "orders"), orderData);
+    await addDoc(collection(db, "orders"), orderData);
+
+    await addDoc(collection(db, "admin_alerts"), {
+      title: `Order Request & Delivery Payment (${orderId})`,
+      message: `${customerName} (${customerPhone}) paid ${STORE_CONFIG.currency}${deliveryCharge} via ${paymentMethod} from ${senderNumber} [TrxID: ${trxId}]. Review & accept order.`,
+      orderId,
+      read: false,
+      createdAt: serverTimestamp()
+    });
+
+    // Deduct stock immediately on confirmed checkout submission
     for (const item of bag) {
       if (!item.isStarter && item.id) {
-        updateDoc(doc(db, "products", item.id), { sold: increment(item.qty) }).catch(() => {});
+        updateDoc(doc(db, "products", item.id), {
+          stock: increment(-item.qty),
+          sold: increment(item.qty)
+        }).catch(() => {});
+      } else if (item.isStarter) {
+        const starter = STARTER_PRODUCTS.find(sp => sp.id === item.id);
+        if (starter) {
+          starter.stock = Math.max(0, (starter.stock || 0) - item.qty);
+          starter.sold = (starter.sold || 0) + item.qty;
+        }
       }
     }
+
+    // Send direct email notification ONLY for web order requests (not WhatsApp orders)
+    sendDirectAdminOrderEmail(orderData);
+
     bag = [];
     saveAndRenderBag();
     e.target.reset();
-    status.textContent = "Order placed successfully!";
+    saveAndRenderBag();
+    renderProducts();
+
+    status.textContent = "Order request & delivery payment submitted! Email alert sent to admin.";
     receiptBox.classList.remove("hidden");
     receiptBox.innerHTML = `
-      <strong>Tracking ID:</strong> ${trackingCode}<br/>
-      <strong>Reference:</strong> ${docRef.id}<br/>
-      Use this ID or your phone number in <em>Track Your Order</em> anytime.
+      <strong>Order ID:</strong> ${orderId}<br/>
+      <strong>Delivery Charge:</strong> ${STORE_CONFIG.currency}${deliveryCharge} (${paymentMethod})<br/>
+      Track step-by-step progress in <em>Track Your Order</em> using <strong>${orderId}</strong>.
     `;
   } catch (err) {
-    console.error("Order error:", err);
-    status.textContent = "Could not save order. You can also order instantly on WhatsApp below.";
+    console.error("Checkout error:", err);
+    status.textContent = "Could not submit order. Please try WhatsApp below.";
   }
 });
 
+// WhatsApp order: includes full item details, NO email notification sent
 document.getElementById("wa-order-btn").addEventListener("click", async () => {
   if (!bag.length) return alert("Add items to your bag first.");
-  const name = document.getElementById("cust-name").value.trim() || "Guest Customer";
+  const zone = document.getElementById("delivery-zone").value;
+  const deliveryCharge = getDeliveryCharge();
+  const subtotal = bag.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = subtotal + deliveryCharge;
+  const orderId = `AHB-${Math.floor(100000 + Math.random() * 900000)}`;
+  const name = document.getElementById("cust-name").value.trim() || "Guest";
   const phone = document.getElementById("cust-phone").value.trim() || "Not provided";
-  const address = document.getElementById("cust-address").value.trim() || "Not provided yet";
-  const payment = document.getElementById("payment-method").value;
-  const total = bag.reduce((s, i) => s + i.price * i.qty, 0);
-  const trackingCode = `WA-${Math.floor(100000 + Math.random() * 900000)}`;
+  const address = document.getElementById("cust-address").value.trim() || "Not provided";
+  const paymentMethod = document.getElementById("payment-method").value;
+  const senderNumber = document.getElementById("sender-number").value.trim() || "Not provided";
+  const trxId = document.getElementById("trx-id").value.trim() || "Not provided";
 
-  // Log WhatsApp order in Firestore so Admin sees it too
   try {
     await addDoc(collection(db, "orders"), {
-      trackingCode,
+      orderId,
+      trackingCode: orderId,
       channel: "WhatsApp Order",
+      deliveryZone: zone === "outside" ? "Outside Dhaka" : "Inside Dhaka",
+      deliveryCharge,
+      subtotal,
+      totalAmount: total,
+      paymentMethod,
+      senderNumber,
+      trxId,
       customerName: name,
       customerPhone: phone,
       address,
-      paymentMethod: payment,
       items: bag,
-      totalAmount: total,
-      status: "Pending",
+      status: "Awaiting Payment Confirmation",
+      acceptedByAdmin: false,
       createdAt: serverTimestamp()
     });
-  } catch (e) {
-    console.warn("Could not pre-log WhatsApp order:", e);
-  }
 
-  const lines = bag.map(i => `• ${i.name} (${i.size}) x${i.qty} = ${STORE_CONFIG.currency}${i.price * i.qty}`).join("\n");
-  const text = `New Order for ${STORE_CONFIG.brandName} [${trackingCode}]:\n\n${lines}\n\nTotal: ${STORE_CONFIG.currency}${total}\nPayment: ${payment}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
+    for (const item of bag) {
+      if (!item.isStarter && item.id) {
+        updateDoc(doc(db, "products", item.id), {
+          stock: increment(-item.qty),
+          sold: increment(item.qty)
+        }).catch(() => {});
+      } else if (item.isStarter) {
+        const starter = STARTER_PRODUCTS.find(sp => sp.id === item.id);
+        if (starter) {
+          starter.stock = Math.max(0, (starter.stock || 0) - item.qty);
+          starter.sold = (starter.sold || 0) + item.qty;
+        }
+      }
+    }
+    renderProducts();
+  } catch (e) {}
+
+  const lines = bag.map(i => `• ${i.name} [${i.category || "item"}]${i.size ? ` (Size: ${i.size})` : ""} x${i.qty} = ${STORE_CONFIG.currency}${i.price * i.qty}`).join("\n");
+  const text = `Ahabib WhatsApp Order [${orderId}]\n\n${lines}\n\nSubtotal: ${STORE_CONFIG.currency}${subtotal}\nDelivery (${zone === "outside" ? "Outside Dhaka" : "Dhaka"}): ${STORE_CONFIG.currency}${deliveryCharge}\nTotal: ${STORE_CONFIG.currency}${total}\nPayment: ${paymentMethod}\nFrom: ${senderNumber}\nTrxID: ${trxId}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
   window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
 });
 
-/* Order Tracking */
+/* Step-by-Step Order Tracking */
 document.getElementById("track-order-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const qVal = document.getElementById("track-query").value.trim();
+  const rawInput = document.getElementById("track-query").value.trim();
+  const normalizedCode = rawInput.toUpperCase();
   const box = document.getElementById("track-result");
   box.classList.remove("hidden");
-  box.innerHTML = `<p style="font-size:0.84rem;">Searching orders...</p>`;
+  box.innerHTML = `<p style="font-size:0.84rem;">Checking order steps...</p>`;
 
   try {
-    let matchedDoc = null;
-    const byCode = await getDocs(query(collection(db, "orders"), where("trackingCode", "==", qVal.toUpperCase())));
-    if (!byCode.empty) {
-      matchedDoc = byCode.docs[0];
-    } else {
-      const byPhone = await getDocs(query(collection(db, "orders"), where("customerPhone", "==", qVal)));
-      if (!byPhone.empty) {
-        matchedDoc = byPhone.docs[byPhone.docs.length - 1];
-      }
+    let matchedOrders = [];
+
+    const byOrderId = await getDocs(query(collection(db, "orders"), where("orderId", "==", normalizedCode)));
+    byOrderId.forEach(d => matchedOrders.push({ id: d.id, ...d.data() }));
+
+    if (!matchedOrders.length) {
+      const byTrackCode = await getDocs(query(collection(db, "orders"), where("trackingCode", "==", normalizedCode)));
+      byTrackCode.forEach(d => matchedOrders.push({ id: d.id, ...d.data() }));
     }
 
-    if (!matchedDoc) {
-      box.innerHTML = `<p style="font-size:0.85rem; color:var(--danger);">No order found for "<strong>${escapeHtml(qVal)}</strong>". Double-check your Tracking ID or phone number.</p>`;
+    if (!matchedOrders.length) {
+      const byPhone = await getDocs(query(collection(db, "orders"), where("customerPhone", "==", rawInput)));
+      byPhone.forEach(d => matchedOrders.push({ id: d.id, ...d.data() }));
+    }
+
+    if (!matchedOrders.length) {
+      box.innerHTML = `<p style="font-size:0.85rem; color:var(--danger);">No order found for "<strong>${escapeHtml(rawInput)}</strong>".</p>`;
       return;
     }
 
-    const o = matchedDoc.data();
-    const stages = ["Pending", "Packed", "Out for Delivery", "Delivered"];
-    const currentIdx = Math.max(0, stages.indexOf(o.status || "Pending"));
-    const itemsSummary = (o.items || []).map(i => `${i.name} (${i.size}) x${i.qty}`).join(", ");
+    matchedOrders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    const o = matchedOrders[0];
+    const displayOrderId = o.orderId || o.trackingCode || o.id;
+    const isAccepted = Boolean(o.acceptedByAdmin) || ["Accepted", "Packed", "Out for Delivery", "Delivered"].includes(o.status);
+
+    const steps = [
+      "1. Order Requested",
+      "2. Admin Accepted",
+      "3. Out for Delivery",
+      "4. Delivered"
+    ];
+
+    let activeStepIdx = 0;
+    if (o.status === "Delivered") activeStepIdx = 3;
+    else if (o.status === "Out for Delivery" || o.status === "Packed") activeStepIdx = 2;
+    else if (isAccepted || o.status === "Accepted") activeStepIdx = 1;
+
+    const items = Array.isArray(o.items) ? o.items : [];
 
     box.innerHTML = `
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <div>
-          <strong>Tracking ID: ${escapeHtml(o.trackingCode || matchedDoc.id)}</strong><br/>
-          <small>Customer: ${escapeHtml(o.customerName)} • Total: ${STORE_CONFIG.currency}${Number(o.totalAmount || 0).toLocaleString()}</small>
+          <strong>Order ID: ${escapeHtml(displayOrderId)}</strong><br/>
+          <small>Customer: ${escapeHtml(o.customerName)} • Total: ${STORE_CONFIG.currency}${Number(o.totalAmount || 0).toLocaleString()} (Delivery: ${STORE_CONFIG.currency}${Number(o.deliveryCharge || 0)})</small>
         </div>
-        <span class="discount-badge" style="position:static;">${escapeHtml(o.status || "Pending")}</span>
+        <span class="discount-badge" style="position:static;">${escapeHtml(o.status || "Awaiting Payment Confirmation")}</span>
       </div>
-      <p style="font-size:0.8rem; margin-top:8px; color:var(--text-muted);">Items: ${escapeHtml(itemsSummary)}</p>
-      <div class="steps-bar">
-        ${stages.map((st, i) => `<div class="step-pill ${i <= currentIdx ? "done" : ""}">${st}</div>`).join("")}
+
+      <div class="step-track-container">
+        ${steps.map((label, idx) => `
+          <div class="track-step ${idx <= activeStepIdx ? "completed" : ""}">
+            <span class="track-step-num">${idx + 1}</span>
+            <span class="track-step-label">${label.replace(/^\d+\.\s*/, "")}</span>
+          </div>
+        `).join("")}
+      </div>
+
+      <p style="font-size:0.8rem; margin-top:10px; color:var(--text-dark);">
+        ${isAccepted
+          ? `✅ Confirmed & accepted by admin. Your active Order ID is <strong>${escapeHtml(displayOrderId)}</strong>.`
+          : `⏳ Delivery payment (${escapeHtml(o.paymentMethod || "")} • TrxID: ${escapeHtml(o.trxId || "")}) is pending admin acceptance.`}
+      </p>
+
+      <div class="track-items-preview">
+        ${items.map(i => `
+          <div class="track-mini-item">
+            ${i.image ? `<img src="${escapeHtml(i.image)}" alt="" />` : ""}
+            <div>
+              <strong>${escapeHtml(i.name)}</strong><br/>
+              <small>${i.size ? `Size: ${escapeHtml(i.size)} • ` : ""}Qty: ${i.qty}</small>
+            </div>
+          </div>
+        `).join("")}
       </div>
     `;
   } catch (err) {
-    console.error(err);
-    box.innerHTML = `<p style="font-size:0.84rem; color:var(--danger);">Unable to fetch order status right now. Please check your connection.</p>`;
+    console.error("Track error:", err);
+    box.innerHTML = `<p style="font-size:0.84rem; color:var(--danger);">Could not load order status right now.</p>`;
   }
 });
 
@@ -747,13 +1057,13 @@ document.getElementById("inquiry-form").addEventListener("submit", async (e) => 
       createdAt: serverTimestamp()
     });
     e.target.reset();
-    status.textContent = "Message sent! Our studio team will reach out shortly.";
+    status.textContent = "Message sent! Our team will reach out shortly.";
   } catch (err) {
     status.textContent = "Could not send message. Please tap WhatsApp above.";
   }
 });
 
-/* Category, Search, Sort, Left Drawer & Modals */
+/* Navigation, Search, Sort & Modals */
 function setActiveCategoryTab(cat) {
   document.querySelectorAll(".filter-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.filter === cat);
@@ -778,7 +1088,7 @@ document.querySelectorAll("[data-jump-cat]").forEach(btn => {
 });
 
 document.querySelectorAll(".slide-cat-btn, .footer-cat-link").forEach(el => {
-  el.addEventListener("click", (e) => {
+  el.addEventListener("click", () => {
     const cat = el.dataset.cat;
     if (!cat) return;
     activeCategory = cat;
@@ -807,6 +1117,10 @@ document.getElementById("sort-select").addEventListener("change", (e) => {
   renderProducts();
 });
 
+document.getElementById("theme-toggle-btn").onclick = toggleTheme;
+document.getElementById("drawer-theme-btn").onclick = toggleTheme;
+document.getElementById("footer-theme-btn").onclick = toggleTheme;
+
 const leftDrawer = document.getElementById("left-drawer");
 document.getElementById("open-left-menu").onclick = () => leftDrawer.classList.remove("hidden");
 document.getElementById("close-left-menu").onclick = () => leftDrawer.classList.add("hidden");
@@ -818,12 +1132,10 @@ document.querySelectorAll(".close-left-trigger").forEach(el => {
 });
 
 const notifModal = document.getElementById("notif-modal");
-const openNotifs = () => notifModal.classList.remove("hidden");
-document.getElementById("open-notif-btn").onclick = openNotifs;
-document.getElementById("nav-notif-btn").onclick = openNotifs;
-document.getElementById("menu-open-notif").onclick = openNotifs;
-document.getElementById("slide-notif-btn").onclick = openNotifs;
-document.getElementById("footer-open-notif").onclick = openNotifs;
+document.getElementById("open-notif-btn").onclick = openNotificationsModal;
+document.getElementById("nav-notif-btn").onclick = openNotificationsModal;
+document.getElementById("menu-open-notif").onclick = openNotificationsModal;
+document.getElementById("footer-open-notif").onclick = openNotificationsModal;
 document.getElementById("close-notif-btn").onclick = () => notifModal.classList.add("hidden");
 notifModal.addEventListener("click", (e) => {
   if (e.target === notifModal) notifModal.classList.add("hidden");
@@ -842,6 +1154,7 @@ bagDrawer.addEventListener("click", (e) => {
   if (e.target === bagDrawer) bagDrawer.classList.add("hidden");
 });
 
+initTheme();
 initBrandAndLinks();
 initSlideshow();
 initScrollAnimations();
@@ -850,3 +1163,4 @@ renderProducts();
 renderNotifications();
 listenCatalogRealtime();
 listenNotificationsRealtime();
+listenAboutRealtime();

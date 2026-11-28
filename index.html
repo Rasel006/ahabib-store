@@ -13,9 +13,9 @@
 
   <!-- Top Announcement & Notification Ticker -->
   <div class="top-ticker">
-    <span id="ticker-text">✨ New Season Editorial Drop • Complimentary Express Styling & Nationwide Delivery</span>
+    <span id="ticker-text">✨ Ahabib Editorial • Dhaka Delivery ৳60 • Outside Dhaka ৳100</span>
     <button class="ticker-notif-btn" id="open-notif-btn" title="Notifications">
-      Alerts <span class="notif-dot" id="notif-badge">2</span>
+      Alerts <span class="notif-dot hidden" id="notif-badge">0</span>
     </button>
   </div>
 
@@ -29,11 +29,13 @@
     <nav class="nav-links">
       <a href="#collections">Catalog</a>
       <a href="#track-order">Track Order</a>
+      <a href="#about-ahabib">About Ahabib</a>
       <a href="#bespoke">Bespoke</a>
       <a href="#contact">Footer</a>
     </nav>
 
     <div class="nav-actions">
+      <button class="icon-pill" id="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">🌙</button>
       <button class="icon-pill" id="nav-notif-btn" aria-label="Notifications">🔔</button>
       <button class="bag-btn" id="open-bag-btn">
         Bag (<span id="bag-count">0</span>)
@@ -53,24 +55,37 @@
       </div>
 
       <div class="left-menu-list">
+        <button type="button" class="left-link left-btn close-left-trigger" id="drawer-theme-btn">🌓 Switch Dark / Light Mode</button>
         <a href="#home" class="left-link close-left-trigger">🏠 Home & Slideshow</a>
-        <a href="#collections" class="left-link close-left-trigger">🛍️ All Dresses & Lifestyle</a>
-        <a href="#track-order" class="left-link close-left-trigger">📦 Track Your Order</a>
+        <a href="#collections" class="left-link close-left-trigger">🛍️ All Categories & Products</a>
+        <a href="#track-order" class="left-link close-left-trigger">📦 Step-by-Step Order Track</a>
+        <a href="#about-ahabib" class="left-link close-left-trigger">✨ About Ahabib</a>
         <a href="#bespoke" class="left-link close-left-trigger">✂️ Bespoke & Studio Chat</a>
-        <button class="left-link left-btn close-left-trigger" id="menu-open-notif">🔔 Notifications & Drops</button>
+        <button type="button" class="left-link left-btn close-left-trigger" id="menu-open-notif">🔔 Notifications</button>
         <a href="#contact" class="left-link close-left-trigger">📍 Contact & Footer</a>
         <a href="admin.html" class="left-link admin-link">🔐 Admin Dashboard</a>
       </div>
 
       <div class="left-cat-box">
-        <p class="eyebrow-sm">Quick Categories</p>
+        <p class="eyebrow-sm">All Categories</p>
         <div class="left-cat-chips">
           <button class="chip-btn close-left-trigger" data-jump-cat="all">All</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="men-shirt">Men Shirt</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="panjabi">Panjabi</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="t-shirt">T-Shirt</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="long-pant">Long Pant</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="underwear">Underwear</button>
           <button class="chip-btn close-left-trigger" data-jump-cat="women">Women</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="men">Men</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="baby">Baby</button>
           <button class="chip-btn close-left-trigger" data-jump-cat="lifestyle">Lifestyle</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="accessories">Accessories</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="footwear">Footwear</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="device">Device</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="mobile-accessories">Mobile Accessories</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="laptop-accessories">Laptop Accessories</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="leather-bag">Leather Bag</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="leather-shoes">Leather Shoes</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="shoes">Shoes</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="watch">Watch</button>
+          <button class="chip-btn close-left-trigger" data-jump-cat="cosmetics">Cosmetics</button>
         </div>
       </div>
     </div>
@@ -81,11 +96,11 @@
     <div class="slides-track" id="slides-track">
       <div class="slide active" style="--bg: linear-gradient(135deg, #071712 0%, #0A1F18 55%, #193f31 100%);">
         <div class="slide-inner">
-          <p class="eyebrow">01 / Signature Couture & Dress Edit</p>
+          <p class="eyebrow">01 / Signature Apparel, Men, Women & Baby</p>
           <h1 id="hero-headline">Timeless Elegance</h1>
-          <p class="hero-sub">Handcrafted silhouettes, rich zari embroidery, and modern luxury tailored for statement moments.</p>
+          <p class="hero-sub">Shirts, Panjabis, T-shirts, long pants, women & baby wear, devices, tech accessories, and lifestyle essentials.</p>
           <div class="hero-actions">
-            <a href="#collections" class="btn-gold">Explore Collection</a>
+            <a href="#collections" class="btn-gold">Explore Catalog</a>
             <a href="#track-order" class="btn-outline">Track Order</a>
           </div>
         </div>
@@ -93,24 +108,24 @@
 
       <div class="slide" style="--bg: linear-gradient(135deg, #10261e 0%, #0A1F18 60%, #241d09 100%);">
         <div class="slide-inner">
-          <p class="eyebrow">02 / Everyday Luxury & Lifestyle</p>
-          <h2>Curated Lifestyle Essentials</h2>
-          <p class="hero-sub">From signature home & living pieces to refined accessories and daily wear crafted to last.</p>
+          <p class="eyebrow">02 / Lifestyle, Devices & Accessories</p>
+          <h2>Everyday Lifestyle & Tech Edit</h2>
+          <p class="hero-sub">Lifestyle essentials, devices, mobile & laptop accessories, leather bags, shoes, watches, and cosmetics.</p>
           <div class="hero-actions">
             <button class="btn-gold slide-cat-btn" data-cat="lifestyle">Shop Lifestyle</button>
-            <a href="#bespoke" class="btn-outline">Custom Request</a>
+            <button class="btn-outline slide-cat-btn" data-cat="device">Devices & Tech</button>
           </div>
         </div>
       </div>
 
       <div class="slide" style="--bg: linear-gradient(135deg, #06140f 0%, #0f2c22 65%, #2b2209 100%);">
         <div class="slide-inner">
-          <p class="eyebrow">03 / Instant Concierge & Guest Checkout</p>
-          <h2>Seamless Order & Live Support</h2>
-          <p class="hero-sub">Order in seconds without an account, track your parcel live, or chat directly on WhatsApp.</p>
+          <p class="eyebrow">03 / Delivery Charge & Live Step Tracking</p>
+          <h2>Transparent Order Progress</h2>
+          <p class="hero-sub">Dhaka delivery ৳60 • Outside Dhaka ৳100 via bKash, Nagad, or Rocket. Follow every step from acceptance to delivery.</p>
           <div class="hero-actions">
-            <a id="slide-wa-btn" target="_blank" class="btn-gold">Order via WhatsApp</a>
-            <button class="btn-outline" id="slide-notif-btn">View Alerts</button>
+            <a href="#track-order" class="btn-gold">Open Step Tracker</a>
+            <a id="slide-wa-btn" target="_blank" class="btn-outline">WhatsApp Support</a>
           </div>
         </div>
       </div>
@@ -126,13 +141,13 @@
     <div class="section-header">
       <div>
         <p class="eyebrow-dark">Complete Catalog</p>
-        <h2>Dresses, Lifestyle & Products</h2>
+        <h2>All Dresses, Lifestyle & Products</h2>
       </div>
       <div class="search-wrap">
         <input
           type="search"
           id="product-search"
-          placeholder="Search dress, panjabi, lifestyle, bag..."
+          placeholder="Search shirt, panjabi, pant, baby, device, watch..."
           aria-label="Search products"
         />
         <button id="clear-search-btn" class="clear-btn hidden" title="Clear search">&times;</button>
@@ -141,12 +156,22 @@
 
     <div class="category-bar" id="category-bar">
       <button class="filter-btn active" data-filter="all">All Products</button>
-      <button class="filter-btn" data-filter="women">Women Dresses</button>
-      <button class="filter-btn" data-filter="men">Men Wear</button>
+      <button class="filter-btn" data-filter="men-shirt">Men Shirt</button>
+      <button class="filter-btn" data-filter="panjabi">Panjabi</button>
+      <button class="filter-btn" data-filter="t-shirt">T-Shirt</button>
+      <button class="filter-btn" data-filter="long-pant">Long Pant</button>
+      <button class="filter-btn" data-filter="underwear">Underwear</button>
+      <button class="filter-btn" data-filter="women">Women</button>
+      <button class="filter-btn" data-filter="baby">Baby</button>
       <button class="filter-btn" data-filter="lifestyle">Lifestyle</button>
-      <button class="filter-btn" data-filter="accessories">Accessories</button>
-      <button class="filter-btn" data-filter="footwear">Footwear</button>
-      <button class="filter-btn" data-filter="fragrance">Fragrance & Care</button>
+      <button class="filter-btn" data-filter="device">Device</button>
+      <button class="filter-btn" data-filter="mobile-accessories">Mobile Accessories</button>
+      <button class="filter-btn" data-filter="laptop-accessories">Laptop Accessories</button>
+      <button class="filter-btn" data-filter="leather-bag">Leather Bag</button>
+      <button class="filter-btn" data-filter="leather-shoes">Leather Shoes</button>
+      <button class="filter-btn" data-filter="shoes">Shoes</button>
+      <button class="filter-btn" data-filter="watch">Watch</button>
+      <button class="filter-btn" data-filter="cosmetics">Cosmetics</button>
     </div>
 
     <div class="catalog-meta-bar">
@@ -155,6 +180,7 @@
         <option value="featured">Sort: Featured</option>
         <option value="discount">Biggest Discount</option>
         <option value="sold">Most Sold</option>
+        <option value="stock">Highest Stock</option>
         <option value="price-low">Price: Low to High</option>
         <option value="price-high">Price: High to Low</option>
       </select>
@@ -163,21 +189,32 @@
     <div id="product-grid" class="product-grid"></div>
   </section>
 
-  <!-- Live Order Tracker Section -->
+  <!-- Step-by-Step Order Tracker Section -->
   <section id="track-order" class="section tracker-band reveal-on-scroll">
     <div class="container">
       <div class="tracker-card">
         <div>
-          <p class="eyebrow-dark">Real-Time Delivery Status</p>
-          <h2>Track Your Ahabib Order</h2>
-          <p class="muted-text">Enter your Order ID (shown after checkout) or your phone number to check live order progress.</p>
+          <p class="eyebrow-dark">Step-by-Step Progress</p>
+          <h2>Track Your Order</h2>
+          <p class="muted-text">Enter your Order ID (e.g., AHB-123456) or phone number to view step-by-step order progress, Order ID, and item summary.</p>
         </div>
         <form id="track-order-form" class="tracker-form">
-          <input type="text" id="track-query" placeholder="Order ID or Phone (e.g., 017...)" required />
-          <button type="submit" class="btn-gold">Track Now</button>
+          <input type="text" id="track-query" placeholder="Enter Order ID (AHB-...) or Phone (017...)" required />
+          <button type="submit" class="btn-gold">Track Order</button>
         </form>
         <div id="track-result" class="track-result hidden"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- About Ahabib Section (Admin Editable) -->
+  <section id="about-ahabib" class="section container reveal-on-scroll">
+    <div class="about-card">
+      <p class="eyebrow-dark">Our Story & Promise</p>
+      <h2 id="about-title">About Ahabib</h2>
+      <p id="about-body" class="about-paragraph">
+        Ahabib is built as a long-term, trustworthy store for men's and women's wear, baby essentials, lifestyle products, devices, mobile and laptop accessories, leather goods, watches, and cosmetics—focused on real stock accuracy, fair pricing, and reliable service every day.
+      </p>
     </div>
   </section>
 
@@ -187,7 +224,7 @@
       <div>
         <p class="eyebrow">Atelier & Custom Orders</p>
         <h2>Bespoke & Concierge</h2>
-        <p>Need custom sizing, festive dressing, lifestyle sourcing, or bulk gifting? Send a studio message or reach us immediately on WhatsApp and Messenger.</p>
+        <p>Need dress sizing, baby or family sets, device/accessory availability, or custom requests? Send a studio message or chat on WhatsApp and Messenger.</p>
         <div class="direct-chat-row">
           <a id="wa-direct-link" target="_blank" class="btn-gold">Chat on WhatsApp</a>
           <a id="msg-direct-link" target="_blank" class="btn-outline">Messenger</a>
@@ -197,7 +234,7 @@
         <h3>Send a Studio Message</h3>
         <input type="text" id="inq-name" placeholder="Your Full Name" required />
         <input type="tel" id="inq-phone" placeholder="Phone / WhatsApp Number" required />
-        <textarea id="inq-message" rows="3" placeholder="Tell us the dress/product name, size, or custom request..." required></textarea>
+        <textarea id="inq-message" rows="3" placeholder="Tell us the product name, size (for dress), or custom request..." required></textarea>
         <button type="submit" class="btn-gold full-width">Send Message</button>
         <p id="inq-status" class="status-text"></p>
       </form>
@@ -209,7 +246,7 @@
     <div class="container footer-grid">
       <div class="footer-col-main">
         <div class="brand-logo" id="brand-name-footer">Ahabib</div>
-        <p class="footer-note">Elevated apparel, modern lifestyle essentials, and refined craftsmanship delivered across Bangladesh with guest-friendly ordering and live support.</p>
+        <p class="footer-note">Ahabib — enduring quality across dresses, men & baby wear, lifestyle items, devices, tech accessories, leather goods, watches, and cosmetics.</p>
         <div class="footer-social-row">
           <a id="footer-wa" target="_blank" class="footer-pill">WhatsApp</a>
           <a id="footer-msg" target="_blank" class="footer-pill">Messenger</a>
@@ -220,36 +257,37 @@
         <h4>Explore</h4>
         <a href="#home">Slideshow</a>
         <a href="#collections">All Categories</a>
-        <a href="#track-order">Order Tracking</a>
-        <a href="#bespoke">Bespoke Studio</a>
+        <a href="#track-order">Step Order Track</a>
+        <a href="#about-ahabib">About Ahabib</a>
       </div>
 
       <div class="footer-col">
-        <h4>Categories</h4>
-        <a href="#collections" class="footer-cat-link" data-cat="women">Women Dresses</a>
-        <a href="#collections" class="footer-cat-link" data-cat="men">Men Wear</a>
-        <a href="#collections" class="footer-cat-link" data-cat="lifestyle">Lifestyle</a>
-        <a href="#collections" class="footer-cat-link" data-cat="accessories">Accessories & Footwear</a>
+        <h4>Popular Categories</h4>
+        <a href="#collections" class="footer-cat-link" data-cat="panjabi">Men Shirt, Panjabi & Pant</a>
+        <a href="#collections" class="footer-cat-link" data-cat="baby">Women & Baby</a>
+        <a href="#collections" class="footer-cat-link" data-cat="lifestyle">Lifestyle & Leather</a>
+        <a href="#collections" class="footer-cat-link" data-cat="device">Device & Tech Accessories</a>
       </div>
 
       <div class="footer-col">
         <h4>Client Care & Staff</h4>
-        <button type="button" class="footer-link-btn" id="footer-open-notif">Notifications & Offers</button>
+        <button type="button" class="footer-link-btn" id="footer-theme-btn">Toggle Dark / Light Mode</button>
+        <button type="button" class="footer-link-btn" id="footer-open-notif">Notifications & Alerts</button>
         <button type="button" class="footer-link-btn" id="footer-open-bag">Shopping Bag</button>
         <a href="admin.html" class="admin-subtle">Staff / Admin Portal</a>
       </div>
     </div>
 
     <div class="container footer-bottom">
-      <span>&copy; <span id="year-now">2026</span> Ahabib. All rights reserved.</span>
-      <span>Emerald & Gold Edition • Guest Checkout Enabled</span>
+      <span>&copy; <span id="year-now">2026</span> Ahabib. Built for lasting trust.</span>
+      <span>Dhaka ৳60 • Outside Dhaka ৳100</span>
     </div>
   </footer>
 
   <!-- Floating WhatsApp Button -->
   <a id="floating-wa" target="_blank" class="floating-wa" aria-label="Chat on WhatsApp">WhatsApp</a>
 
-  <!-- Notifications Modal / Drawer -->
+  <!-- Notifications Modal -->
   <div id="notif-modal" class="modal-overlay hidden">
     <div class="modal-card notif-card">
       <div class="drawer-header">
@@ -279,22 +317,55 @@
       <div id="bag-items" class="bag-items"></div>
 
       <div class="bag-summary">
-        <div class="subtotal-row">
-          <span>Subtotal</span>
-          <strong id="bag-subtotal">৳0</strong>
+        <div class="delivery-zone-box">
+          <label for="delivery-zone" class="zone-label">Delivery Area *</label>
+          <select id="delivery-zone" class="size-select" style="margin-bottom:0;">
+            <option value="dhaka">Inside Dhaka (Delivery Charge: ৳60)</option>
+            <option value="outside">Outside Dhaka (Delivery Charge: ৳100)</option>
+          </select>
+        </div>
+
+        <div class="price-breakdown">
+          <div class="breakdown-row">
+            <span>Items Subtotal</span>
+            <span id="bag-subtotal">৳0</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Delivery Charge (<span id="zone-label-text">Dhaka</span>)</span>
+            <span id="bag-delivery">৳60</span>
+          </div>
+          <div class="subtotal-row">
+            <span>Total Payable</span>
+            <strong id="bag-grand-total">৳60</strong>
+          </div>
+        </div>
+
+        <!-- Payment Numbers Box -->
+        <div class="payment-info-box">
+          <p class="eyebrow-sm" style="color:var(--emerald); margin-bottom:4px;">Delivery Charge Payment Numbers (Send Money)</p>
+          <div class="pay-num-line"><strong>bKash Send Money:</strong> <span id="pay-bkash-display">01700-000000</span></div>
+          <div class="pay-num-line"><strong>Nagad Send Money:</strong> <span id="pay-nagad-display">01800-000000</span></div>
+          <div class="pay-num-line"><strong>Rocket Send Money:</strong> <span id="pay-rocket-display">01900-000000</span></div>
+          <p class="pay-hint">Order is confirmed after you pay the delivery charge (<strong id="pay-charge-amount">৳60</strong>) and admin accepts your order.</p>
         </div>
 
         <form id="checkout-form" class="checkout-form">
-          <h4>Guest Delivery Details</h4>
+          <h4>Guest Delivery & Payment Details</h4>
           <input type="text" id="cust-name" placeholder="Full Name *" required />
           <input type="tel" id="cust-phone" placeholder="Mobile Number (e.g., 017...) *" required />
           <textarea id="cust-address" rows="2" placeholder="Full Delivery Address (Area, City) *" required></textarea>
+
           <select id="payment-method">
-            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
-            <option value="bKash / Nagad">bKash / Nagad Send Money</option>
+            <option value="bKash Send Money">bKash Send Money (Delivery Charge Paid)</option>
+            <option value="Nagad Send Money">Nagad Send Money (Delivery Charge Paid)</option>
+            <option value="Rocket Send Money">Rocket Send Money (Delivery Charge Paid)</option>
           </select>
-          <button type="submit" class="btn-gold full-width">Confirm Order</button>
-          <button type="button" id="wa-order-btn" class="btn-emerald full-width">Order Instantly via WhatsApp</button>
+
+          <input type="tel" id="sender-number" placeholder="Your Sent-From Mobile Number *" required />
+          <input type="text" id="trx-id" placeholder="Transaction ID (TrxID) *" required />
+
+          <button type="submit" class="btn-gold full-width">Submit Order Request & Delivery Payment</button>
+          <button type="button" id="wa-order-btn" class="btn-emerald full-width">Order via WhatsApp (No Email Alert)</button>
           <p id="order-status" class="status-text"></p>
           <div id="last-order-receipt" class="order-receipt hidden"></div>
         </form>

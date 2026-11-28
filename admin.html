@@ -8,27 +8,58 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .admin-box { max-width: 820px; margin: 24px auto; padding: 0 18px 40px; }
+    .admin-box { max-width: 900px; margin: 24px auto; padding: 0 18px 40px; }
     .admin-card {
       background: #fff; border: 1px solid #E2DDD2; border-radius: 10px;
       padding: 18px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(10,31,24,0.05);
+      color: #161A18;
     }
     .admin-card h3 { font-size: 1.5rem; color: #0A1F18; margin-bottom: 10px; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    }
+    .stat-box {
+      background: #FAF8F5; border: 1px solid #E2DDD2; border-left: 4px solid #D4AF37;
+      border-radius: 8px; padding: 12px;
+    }
+    .stat-num { font-size: 1.45rem; font-weight: 700; color: #0A1F18; }
+    .stat-label { font-size: 0.72rem; color: #5C6863; font-weight: 600; text-transform: uppercase; }
+
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
       background: #0A1F18; color: #D4AF37; padding: 4px 10px;
       border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     }
+    .alert-pill {
+      background: #FFF6D6; border: 1px solid #D4AF37; color: #0A1F18;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem;
+    }
+    .order-item-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+    .order-item-card {
+      display: flex; gap: 9px; align-items: flex-start;
+      background: #FAF8F5; border: 1px solid #E2DDD2; border-radius: 8px; padding: 8px;
+      font-size: 0.78rem;
+    }
+    .order-item-card img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+
     .danger-btn {
       background: #9E2A2B; color: #fff; border: none; padding: 6px 12px;
       border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
+    .edit-btn {
+      background: #153A2D; color: #D4AF37; border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .accept-btn {
+      background: #1E7E48; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
     .status-select {
       padding: 6px 10px; border-radius: 6px; border: 1px solid #E2DDD2;
-      font-family: inherit; font-size: 0.8rem; background: #FAF8F5;
+      font-family: inherit; font-size: 0.8rem; background: #FAF8F5; color: #161A18;
     }
     .prod-thumb {
-      width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #E2DDD2;
+      width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid #E2DDD2;
     }
   </style>
 </head>
@@ -46,7 +77,7 @@
   <main class="admin-box">
     <section id="login-section" class="admin-card">
       <h2>Authorized Staff Sign In</h2>
-      <p class="muted-text" style="margin-bottom:12px;">Sign in with your whitelisted Firebase Authentication account to manage products, orders, and notifications.</p>
+      <p class="muted-text" style="margin-bottom:12px;">Sign in to manage daily/monthly order stats, payment confirmations, full order item details, products, notifications, and About Ahabib.</p>
       <form id="admin-login-form" class="checkout-form">
         <input type="email" id="admin-email" placeholder="Admin Email" required />
         <input type="password" id="admin-pass" placeholder="Password" required />
@@ -56,27 +87,92 @@
     </section>
 
     <div id="dashboard-section" class="hidden">
-      <!-- Add Product Form -->
+      <!-- Today & Monthly Order Summary -->
       <section class="admin-card">
-        <h3>Add New Dress / Lifestyle Product</h3>
-        <form id="add-product-form" class="checkout-form">
-          <input type="text" id="prod-name" placeholder="Product Name (e.g., Emerald Silk Abaya or Ceramic Diffuser)" required />
-          <select id="prod-cat">
-            <option value="women">Women Dresses</option>
-            <option value="men">Men Wear</option>
-            <option value="lifestyle">Lifestyle</option>
-            <option value="accessories">Accessories</option>
-            <option value="footwear">Footwear</option>
-            <option value="fragrance">Fragrance & Care</option>
-          </select>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="prod-price" placeholder="Selling Price (৳)" required />
-            <input type="number" id="prod-compare" placeholder="Old Price for Discount (optional)" />
+        <h3>Today & Monthly Order Overview</h3>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-today-total">0</div>
+            <div class="stat-label">Total Orders Today</div>
           </div>
-          <input type="url" id="prod-img" placeholder="Direct Image URL (https://...)" required />
-          <textarea id="prod-desc" rows="2" placeholder="Short description (fabric, lifestyle use, details)..." required></textarea>
-          <button type="submit" class="btn-gold">Publish Product to Store</button>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-today-pending">0</div>
+            <div class="stat-label">Pending Orders Today</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-today-delivered">0</div>
+            <div class="stat-label">Delivered Today</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-month-total">0</div>
+            <div class="stat-label">Monthly Total Orders</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-month-delivered">0</div>
+            <div class="stat-label">Monthly Delivered</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payment & Order Alerts -->
+      <section class="admin-card">
+        <h3>Order Request & Delivery Payment Alerts</h3>
+        <div id="admin-alerts-list">No payment alerts right now.</div>
+      </section>
+
+      <!-- Add / Edit Product Form -->
+      <section class="admin-card">
+        <div class="row-between">
+          <h3 id="product-form-heading">Add New Product</h3>
+          <button type="button" class="btn-ghost-sm hidden" id="cancel-edit-btn">Cancel Edit</button>
+        </div>
+        <form id="add-product-form" class="checkout-form" style="margin-top:8px;">
+          <input type="hidden" id="edit-prod-id" />
+          <input type="text" id="prod-name" placeholder="Product Name / Title" required />
+          <select id="prod-cat">
+            <option value="men-shirt">Men Shirt</option>
+            <option value="panjabi">Panjabi</option>
+            <option value="t-shirt">T-Shirt</option>
+            <option value="long-pant">Long Pant</option>
+            <option value="underwear">Underwear</option>
+            <option value="women">Women</option>
+            <option value="baby">Baby</option>
+            <option value="lifestyle">Lifestyle</option>
+            <option value="device">Device</option>
+            <option value="mobile-accessories">Mobile Accessories</option>
+            <option value="laptop-accessories">Laptop Accessories</option>
+            <option value="leather-bag">Leather Bag</option>
+            <option value="leather-shoes">Leather Shoes</option>
+            <option value="shoes">Shoes</option>
+            <option value="watch">Watch</option>
+            <option value="cosmetics">Cosmetics</option>
+          </select>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <input type="number" id="prod-price" placeholder="Price (৳)" required />
+            <input type="number" id="prod-compare" placeholder="Old Price (optional)" />
+            <input type="number" id="prod-stock" placeholder="Stock Qty *" required />
+          </div>
+          <input type="url" id="prod-img" placeholder="Picture URL (https://...)" required />
+          <textarea id="prod-desc" rows="2" placeholder="Full product description & details..." required></textarea>
+          <button type="submit" class="btn-gold" id="save-prod-btn">Publish Product</button>
           <p id="add-prod-status" class="status-text"></p>
+        </form>
+      </section>
+
+      <!-- Customer & WhatsApp Orders with Full Item Details & Pictures -->
+      <section class="admin-card">
+        <h3>Orders (Web & WhatsApp) — Full Details & Pictures</h3>
+        <div id="orders-list">Loading orders...</div>
+      </section>
+
+      <!-- Edit About Ahabib -->
+      <section class="admin-card">
+        <h3>Edit About Ahabib</h3>
+        <form id="about-form" class="checkout-form">
+          <input type="text" id="about-title-input" placeholder="About Title (e.g., About Ahabib)" required />
+          <textarea id="about-body-input" rows="3" placeholder="Write Ahabib's long-term story and trust promise..." required></textarea>
+          <button type="submit" class="btn-emerald">Save About Ahabib</button>
+          <p id="about-status" class="status-text"></p>
         </form>
       </section>
 
@@ -84,28 +180,22 @@
       <section class="admin-card">
         <h3>Post Store Notification</h3>
         <form id="add-notif-form" class="checkout-form">
-          <input type="text" id="notif-title" placeholder="Notification Title (e.g., Eid & Lifestyle Flash Sale)" required />
-          <input type="text" id="notif-msg" placeholder="Short message for customers..." required />
-          <button type="submit" class="btn-emerald">Send Notification</button>
+          <input type="text" id="notif-title" placeholder="Notification Title" required />
+          <input type="text" id="notif-msg" placeholder="Notification message..." required />
+          <button type="submit" class="btn-emerald">Publish Notification</button>
           <p id="notif-status" class="status-text"></p>
         </form>
       </section>
 
-      <!-- Live Orders -->
-      <section class="admin-card">
-        <h3>Customer & WhatsApp Orders</h3>
-        <div id="orders-list">Loading orders...</div>
-      </section>
-
       <!-- Studio Messages -->
       <section class="admin-card">
-        <h3>Bespoke & Studio Messages</h3>
+        <h3>Studio Messages</h3>
         <div id="messages-list">Loading messages...</div>
       </section>
 
-      <!-- Store Products -->
+      <!-- Manage All Firestore Products -->
       <section class="admin-card">
-        <h3>Published Firestore Products</h3>
+        <h3>All Store Products (Edit or Delete Anytime)</h3>
         <div id="admin-products-list">Loading products...</div>
       </section>
     </div>
@@ -115,7 +205,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, collection, addDoc, onSnapshot, updateDoc, deleteDoc, serverTimestamp, query, orderBy
+      getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, updateDoc, deleteDoc, serverTimestamp, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -132,14 +222,17 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    let currentProductsCache = [];
     let unsubOrders = null;
     let unsubMessages = null;
     let unsubProducts = null;
+    let unsubAlerts = null;
 
     function cleanupListeners() {
       if (unsubOrders) unsubOrders();
       if (unsubMessages) unsubMessages();
       if (unsubProducts) unsubProducts();
+      if (unsubAlerts) unsubAlerts();
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -161,8 +254,21 @@
       document.getElementById("login-section").classList.add("hidden");
       document.getElementById("dashboard-section").classList.remove("hidden");
       document.getElementById("logout-btn").classList.remove("hidden");
+      loadAboutIntoForm();
       startAdminStreams();
     });
+
+    async function loadAboutIntoForm() {
+      const snap = await getDoc(doc(db, "settings", "about"));
+      if (snap.exists()) {
+        document.getElementById("about-title-input").value = snap.data().title || "About Ahabib";
+        document.getElementById("about-body-input").value = snap.data().body || "";
+      } else {
+        document.getElementById("about-title-input").value = "About Ahabib";
+        document.getElementById("about-body-input").value =
+          "Ahabib is built as a long-term, trustworthy store for apparel, lifestyle, devices, and accessories.";
+      }
+    }
 
     document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -179,35 +285,87 @@
 
     document.getElementById("logout-btn").onclick = () => signOut(auth);
 
+    function resetProductForm() {
+      document.getElementById("edit-prod-id").value = "";
+      document.getElementById("add-product-form").reset();
+      document.getElementById("product-form-heading").textContent = "Add New Product";
+      document.getElementById("save-prod-btn").textContent = "Publish Product";
+      document.getElementById("cancel-edit-btn").classList.add("hidden");
+    }
+
+    document.getElementById("cancel-edit-btn").onclick = resetProductForm;
+
+    window.startEditProduct = (prodId) => {
+      const p = currentProductsCache.find(item => item.id === prodId);
+      if (!p) return;
+      document.getElementById("edit-prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.name || "";
+      document.getElementById("prod-cat").value = p.category || "lifestyle";
+      document.getElementById("prod-price").value = p.price || "";
+      document.getElementById("prod-compare").value = p.compareAtPrice || "";
+      document.getElementById("prod-stock").value = p.stock ?? 0;
+      document.getElementById("prod-img").value = p.image || "";
+      document.getElementById("prod-desc").value = p.description || "";
+      document.getElementById("product-form-heading").textContent = `Editing: ${p.name}`;
+      document.getElementById("save-prod-btn").textContent = "Update Product";
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      document.getElementById("add-product-form").scrollIntoView({ behavior: "smooth" });
+    };
+
     document.getElementById("add-product-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const statusEl = document.getElementById("add-prod-status");
+      const editId = document.getElementById("edit-prod-id").value;
       const priceVal = Number(document.getElementById("prod-price").value);
       const compareVal = Number(document.getElementById("prod-compare").value) || 0;
+      const stockVal = Math.max(0, Number(document.getElementById("prod-stock").value) || 0);
+
+      const payload = {
+        name: document.getElementById("prod-name").value.trim(),
+        category: document.getElementById("prod-cat").value,
+        price: priceVal,
+        compareAtPrice: compareVal > priceVal ? compareVal : 0,
+        stock: stockVal,
+        image: document.getElementById("prod-img").value.trim(),
+        description: document.getElementById("prod-desc").value.trim()
+      };
 
       try {
-        await addDoc(collection(db, "products"), {
-          name: document.getElementById("prod-name").value.trim(),
-          category: document.getElementById("prod-cat").value,
-          price: priceVal,
-          compareAtPrice: compareVal > priceVal ? compareVal : 0,
-          sold: 0,
-          image: document.getElementById("prod-img").value.trim(),
-          description: document.getElementById("prod-desc").value.trim(),
-          reviews: [],
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        statusEl.textContent = "Product published! It is now live on the storefront.";
+        if (editId) {
+          await updateDoc(doc(db, "products", editId), payload);
+          statusEl.textContent = "Product updated live!";
+        } else {
+          await addDoc(collection(db, "products"), {
+            ...payload,
+            sold: 0,
+            reviews: [],
+            createdAt: serverTimestamp()
+          });
+          statusEl.textContent = "Product published live!";
+        }
+        resetProductForm();
       } catch (err) {
         console.error(err);
-        statusEl.textContent = "Error publishing product. Check Firestore rules/admin UID.";
+        statusEl.textContent = "Could not save product.";
+      }
+    });
+
+    document.getElementById("about-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await setDoc(doc(db, "settings", "about"), {
+          title: document.getElementById("about-title-input").value.trim(),
+          body: document.getElementById("about-body-input").value.trim(),
+          updatedAt: serverTimestamp()
+        });
+        document.getElementById("about-status").textContent = "About Ahabib updated on storefront!";
+      } catch (err) {
+        document.getElementById("about-status").textContent = "Could not update About Ahabib.";
       }
     });
 
     document.getElementById("add-notif-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const nStatus = document.getElementById("notif-status");
       try {
         await addDoc(collection(db, "notifications"), {
           title: document.getElementById("notif-title").value.trim(),
@@ -215,57 +373,140 @@
           createdAt: serverTimestamp()
         });
         e.target.reset();
-        nStatus.textContent = "Notification sent to storefront!";
+        document.getElementById("notif-status").textContent = "Notification sent!";
       } catch (err) {
-        nStatus.textContent = "Could not send notification.";
+        document.getElementById("notif-status").textContent = "Failed to send notification.";
       }
     });
 
+    window.acceptOrder = async (orderId) => {
+      await updateDoc(doc(db, "orders", orderId), {
+        status: "Accepted",
+        acceptedByAdmin: true
+      });
+    };
+
     window.updateOrderStatus = async (orderId, newStatus) => {
-      await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+      await updateDoc(doc(db, "orders", orderId), {
+        status: newStatus,
+        acceptedByAdmin: newStatus !== "Awaiting Payment Confirmation"
+      });
     };
 
     window.deleteOrder = async (orderId) => {
-      if (confirm("Delete this order record?")) {
+      if (confirm("Delete this order?")) {
         await deleteDoc(doc(db, "orders", orderId));
       }
     };
 
     window.deleteProduct = async (prodId) => {
-      if (confirm("Remove this product from the store?")) {
+      if (confirm("Delete this product permanently?")) {
         await deleteDoc(doc(db, "products", prodId));
       }
     };
 
+    function updateOrderAnalytics(ordersDocs) {
+      const now = new Date();
+      const sameDay = (d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const sameMonth = (d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+
+      let todayTotal = 0;
+      let todayPending = 0;
+      let todayDelivered = 0;
+      let monthTotal = 0;
+      let monthDelivered = 0;
+
+      ordersDocs.forEach(docSnap => {
+        const o = docSnap.data();
+        const dt = o.createdAt?.toDate ? o.createdAt.toDate() : now;
+        const st = o.status || "Awaiting Payment Confirmation";
+        const isDelivered = st === "Delivered";
+        const isPending = !isDelivered && st !== "Accepted" && st !== "Out for Delivery";
+
+        if (sameMonth(dt)) {
+          monthTotal += 1;
+          if (isDelivered) monthDelivered += 1;
+        }
+        if (sameDay(dt)) {
+          todayTotal += 1;
+          if (isPending) todayPending += 1;
+          if (isDelivered) todayDelivered += 1;
+        }
+      });
+
+      document.getElementById("stat-today-total").textContent = todayTotal;
+      document.getElementById("stat-today-pending").textContent = todayPending;
+      document.getElementById("stat-today-delivered").textContent = todayDelivered;
+      document.getElementById("stat-month-total").textContent = monthTotal;
+      document.getElementById("stat-month-delivered").textContent = monthDelivered;
+    }
+
     function startAdminStreams() {
+      unsubAlerts = onSnapshot(query(collection(db, "admin_alerts"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("admin-alerts-list");
+        if (snap.empty) {
+          el.innerHTML = "<p class='muted-text'>No order payment alerts right now.</p>";
+          return;
+        }
+        el.innerHTML = snap.docs.slice(0, 12).map(d => {
+          const a = d.data();
+          return `<div class="alert-pill"><strong>${a.title || "Order Alert"}</strong><br/><span>${a.message || ""}</span></div>`;
+        }).join("");
+      });
+
       unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
+        updateOrderAnalytics(snap.docs);
         const container = document.getElementById("orders-list");
         if (snap.empty) {
           container.innerHTML = "<p class='muted-text'>No orders yet.</p>";
           return;
         }
+        const statuses = ["Awaiting Payment Confirmation", "Accepted", "Out for Delivery", "Delivered"];
         container.innerHTML = snap.docs.map(d => {
           const o = d.data();
-          const itemsText = (o.items || []).map(i => `${i.name} (${i.size}) x${i.qty}`).join(", ");
-          const statuses = ["Pending", "Packed", "Out for Delivery", "Delivered"];
+          const code = o.orderId || o.trackingCode || d.id;
+          const items = Array.isArray(o.items) ? o.items : [];
+
           return `
-            <div style="border-bottom:1px solid #eee; padding:12px 0;">
+            <div style="border-bottom:1px solid #eee; padding:14px 0;">
               <div class="row-between">
                 <div>
-                  <strong>${o.customerName || "Guest"}</strong> (${o.customerPhone || "No phone"})
+                  <strong>${o.customerName || "Guest"}</strong> (${o.customerPhone || ""})
+                  <span class="badge">${code}</span>
                   <span class="badge">${o.channel || "Order"}</span>
                 </div>
-                <span class="badge">${o.status || "Pending"}</span>
+                <span class="badge">${o.status || "Awaiting Payment Confirmation"}</span>
               </div>
-              <p style="font-size:0.84rem; margin-top:4px;">
-                <strong>ID:</strong> ${o.trackingCode || d.id} • <strong>Total:</strong> ৳${Number(o.totalAmount || 0).toLocaleString()} (${o.paymentMethod || "COD"})
+
+              <p style="font-size:0.84rem; margin-top:6px;">
+                <strong>Total:</strong> ৳${Number(o.totalAmount || 0).toLocaleString()} • <strong>Delivery (${o.deliveryZone || "Dhaka"}):</strong> ৳${Number(o.deliveryCharge || 0)}
               </p>
-              <p style="font-size:0.82rem; color:#444;">Items: ${itemsText}</p>
-              <p style="font-size:0.8rem; color:#666;">Address: ${o.address || ""}</p>
-              <div class="row-between" style="margin-top:8px;">
-                <select class="status-select" onchange="window.updateOrderStatus('${d.id}', this.value)">
-                  ${statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
-                </select>
+              <p style="font-size:0.82rem; color:#222;">
+                <strong>Payment:</strong> ${o.paymentMethod || ""} • <strong>From:</strong> ${o.senderNumber || ""} • <strong>TrxID:</strong> ${o.trxId || ""}
+              </p>
+              <p style="font-size:0.8rem; color:#666;"><strong>Address:</strong> ${o.address || ""}</p>
+
+              <div class="order-item-cards">
+                ${items.map(item => `
+                  <div class="order-item-card">
+                    ${item.image ? `<img src="${item.image}" alt="${item.name || ""}" />` : ""}
+                    <div>
+                      <strong>${item.name || "Item"}</strong><br/>
+                      <small>Category: ${item.category || "general"}</small><br/>
+                      <small>${item.size ? `Size: ${item.size} • ` : ""}Qty: ${item.qty} • ৳${Number(item.price || 0).toLocaleString()}</small>
+                      ${item.description ? `<p style="font-size:0.72rem; color:#5C6863; margin-top:2px;">${item.description}</p>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="row-between" style="margin-top:10px;">
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  ${!o.acceptedByAdmin ? `<button class="accept-btn" onclick="window.acceptOrder('${d.id}')">✓ Accept Order</button>` : ""}
+                  <select class="status-select" onchange="window.updateOrderStatus('${d.id}', this.value)">
+                    ${statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </div>
                 <button class="danger-btn" onclick="window.deleteOrder('${d.id}')">Delete</button>
               </div>
             </div>
@@ -276,41 +517,37 @@
       unsubMessages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "desc")), (snap) => {
         const container = document.getElementById("messages-list");
         if (snap.empty) {
-          container.innerHTML = "<p class='muted-text'>No studio messages yet.</p>";
+          container.innerHTML = "<p class='muted-text'>No messages yet.</p>";
           return;
         }
         container.innerHTML = snap.docs.map(d => {
           const m = d.data();
-          return `
-            <div style="border-bottom:1px solid #eee; padding:10px 0;">
-              <strong>${m.name || ""}</strong> (${m.phone || ""})
-              <p style="font-size:0.84rem; margin-top:3px;">${m.message || ""}</p>
-            </div>
-          `;
+          return `<div style="border-bottom:1px solid #eee; padding:10px 0;"><strong>${m.name || ""}</strong> (${m.phone || ""})<p style="font-size:0.84rem; margin-top:3px;">${m.message || ""}</p></div>`;
         }).join("");
       });
 
       unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
+        currentProductsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const container = document.getElementById("admin-products-list");
-        if (snap.empty) {
-          container.innerHTML = "<p class='muted-text'>No custom products added yet (starter catalog is active).</p>";
+        if (!currentProductsCache.length) {
+          container.innerHTML = "<p class='muted-text'>No custom Firestore products added yet.</p>";
           return;
         }
-        container.innerHTML = snap.docs.map(d => {
-          const p = d.data();
-          return `
-            <div class="row-between" style="border-bottom:1px solid #eee; padding:10px 0;">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <img src="${p.image || ""}" class="prod-thumb" alt="" />
-                <div>
-                  <strong>${p.name}</strong> <span class="badge">${p.category}</span><br/>
-                  <small>৳${Number(p.price || 0).toLocaleString()} • ${Number(p.sold) || 0} sold</small>
-                </div>
+        container.innerHTML = currentProductsCache.map(p => `
+          <div class="row-between" style="border-bottom:1px solid #eee; padding:10px 0;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${p.image || ""}" class="prod-thumb" alt="" />
+              <div>
+                <strong>${p.name}</strong> <span class="badge">${p.category}</span><br/>
+                <small>৳${Number(p.price || 0).toLocaleString()} • Stock: <strong>${Number(p.stock ?? 0)}</strong> • ${Number(p.sold) || 0} sold</small>
               </div>
-              <button class="danger-btn" onclick="window.deleteProduct('${d.id}')">Delete</button>
             </div>
-          `;
-        }).join("");
+            <div style="display:flex; gap:6px;">
+              <button class="edit-btn" onclick="window.startEditProduct('${p.id}')">Edit</button>
+              <button class="danger-btn" onclick="window.deleteProduct('${p.id}')">Delete</button>
+            </div>
+          </div>
+        `).join("");
       });
     }
   </script>
