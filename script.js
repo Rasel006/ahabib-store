@@ -18,8 +18,8 @@ import {
 const STORE_CONFIG = {
   brandName: "Ahabib",
   currency: "৳",
-  whatsappNumber: "8801700000000", // Replace with your WhatsApp number (880..., no +)
-  messengerUsername: "ahabibclothing", // Replace with your Facebook Page username
+  whatsappNumber: "8801307013788", // Replace with your WhatsApp number (880..., no +)
+  messengerUsername: "rizumohammadrussell.env", // Replace with your Facebook Page username
   heroHeadline: "Timeless Elegance"
 };
 
