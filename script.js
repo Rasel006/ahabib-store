@@ -1270,3 +1270,26 @@ renderNotifications();
 listenSettingsRealtime();
 listenCatalogRealtime();
 listenNotificationsRealtime();
+  listenSettingsRealtime();
+  listenCatalogRealtime();
+  listenNotificationsRealtime();
+
+  let adminSecretTaps = 0;
+  let adminTapTimer = null;
+
+  document.querySelector(".footer-bottom")?.addEventListener("click", () => {
+    adminSecretTaps += 1;
+    clearTimeout(adminTapTimer);
+
+    if (adminSecretTaps >= 3) {
+      adminSecretTaps = 0;
+      window.location.href = "admin.html";
+      return;
+    }
+
+    adminTapTimer = setTimeout(() => {
+      adminSecretTaps = 0;
+    }, 1200);
+  });
+
+
