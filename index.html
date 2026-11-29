@@ -68,25 +68,7 @@
 
       <div class="left-cat-box">
         <p class="eyebrow-sm">All Categories</p>
-        <div class="left-cat-chips">
-          <button class="chip-btn close-left-trigger" data-jump-cat="all">All</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="men-shirt">Men Shirt</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="panjabi">Panjabi</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="t-shirt">T-Shirt</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="long-pant">Long Pant</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="underwear">Underwear</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="women">Women</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="baby">Baby</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="lifestyle">Lifestyle</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="device">Device</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="mobile-accessories">Mobile Accessories</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="laptop-accessories">Laptop Accessories</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="leather-bag">Leather Bag</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="leather-shoes">Leather Shoes</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="shoes">Shoes</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="watch">Watch</button>
-          <button class="chip-btn close-left-trigger" data-jump-cat="cosmetics">Cosmetics</button>
-        </div>
+        <div class="left-cat-chips" id="left-cat-chips"></div>
       </div>
     </div>
   </aside>
@@ -154,25 +136,7 @@
       </div>
     </div>
 
-    <div class="category-bar" id="category-bar">
-      <button class="filter-btn active" data-filter="all">All Products</button>
-      <button class="filter-btn" data-filter="men-shirt">Men Shirt</button>
-      <button class="filter-btn" data-filter="panjabi">Panjabi</button>
-      <button class="filter-btn" data-filter="t-shirt">T-Shirt</button>
-      <button class="filter-btn" data-filter="long-pant">Long Pant</button>
-      <button class="filter-btn" data-filter="underwear">Underwear</button>
-      <button class="filter-btn" data-filter="women">Women</button>
-      <button class="filter-btn" data-filter="baby">Baby</button>
-      <button class="filter-btn" data-filter="lifestyle">Lifestyle</button>
-      <button class="filter-btn" data-filter="device">Device</button>
-      <button class="filter-btn" data-filter="mobile-accessories">Mobile Accessories</button>
-      <button class="filter-btn" data-filter="laptop-accessories">Laptop Accessories</button>
-      <button class="filter-btn" data-filter="leather-bag">Leather Bag</button>
-      <button class="filter-btn" data-filter="leather-shoes">Leather Shoes</button>
-      <button class="filter-btn" data-filter="shoes">Shoes</button>
-      <button class="filter-btn" data-filter="watch">Watch</button>
-      <button class="filter-btn" data-filter="cosmetics">Cosmetics</button>
-    </div>
+    <div class="category-bar" id="category-bar"></div>
 
     <div class="catalog-meta-bar">
       <span id="result-count">Showing all pieces</span>
@@ -263,10 +227,7 @@
 
       <div class="footer-col">
         <h4>Popular Categories</h4>
-        <a href="#collections" class="footer-cat-link" data-cat="panjabi">Men Shirt, Panjabi & Pant</a>
-        <a href="#collections" class="footer-cat-link" data-cat="baby">Women & Baby</a>
-        <a href="#collections" class="footer-cat-link" data-cat="lifestyle">Lifestyle & Leather</a>
-        <a href="#collections" class="footer-cat-link" data-cat="device">Device & Tech Accessories</a>
+        <div id="footer-dynamic-cats"></div>
       </div>
 
       <div class="footer-col">
