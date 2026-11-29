@@ -18,8 +18,8 @@ import {
 const STORE_CONFIG = {
   brandName: "Ahabib",
   currency: "৳",
-  whatsappNumber: "8801307013788", // Replace with your WhatsApp number (880..., no +)
-  messengerUsername: "rizumohammadrussell.env", // Replace with your Facebook Page username
+  whatsappNumber: "8801307013788",
+  messengerUsername: "rizumohammadrussell.env",
   heroHeadline: "Timeless Elegance",
   dhakaDeliveryCharge: 60,
   outsideDhakaDeliveryCharge: 100,
@@ -28,7 +28,6 @@ const STORE_CONFIG = {
     nagad: "01824218467",
     rocket: "01824218467"
   },
-  // Direct email alert when a customer submits a web order request (NOT sent on WhatsApp orders)
   adminOrderEmail: "rizurasel.cse@gmail.com",
   adminDashboardUrl: "https://rasel006.github.io/ahabib-store/admin.html"
 };
@@ -46,7 +45,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Dress / wear categories that display size selection
 const DRESS_CATEGORIES = new Set([
   "men-shirt",
   "panjabi",
@@ -56,6 +54,25 @@ const DRESS_CATEGORIES = new Set([
   "women",
   "baby"
 ]);
+
+const DEFAULT_CATEGORIES = [
+  "men-shirt",
+  "panjabi",
+  "t-shirt",
+  "long-pant",
+  "underwear",
+  "women",
+  "baby",
+  "lifestyle",
+  "device",
+  "mobile-accessories",
+  "laptop-accessories",
+  "leather-bag",
+  "leather-shoes",
+  "shoes",
+  "watch",
+  "cosmetics"
+];
 
 const STARTER_PRODUCTS = [
   {
@@ -220,6 +237,8 @@ const DEFAULT_NOTIFICATIONS = [
 ];
 
 let firestoreProducts = [];
+let storeCategories = [...DEFAULT_CATEGORIES];
+let hiddenStarterIds = new Set();
 let notifications = [...DEFAULT_NOTIFICATIONS];
 let activeCategory = "all";
 let searchTerm = "";
@@ -228,7 +247,78 @@ let bag = JSON.parse(localStorage.getItem("ahabib_bag") || "[]");
 let unreadNotifCount = Number(localStorage.getItem("ahabib_unread_notifs") || "2");
 let currentSlide = 0;
 
-/* Dark Mode Toggle */
+function formatCategoryLabel(slug = "") {
+  return String(slug)
+    .split("-")
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function selectCategoryAndScroll(cat, scroll = false) {
+  activeCategory = cat || "all";
+  renderAllCategories();
+  renderProducts();
+  if (scroll) {
+    document.getElementById("collections")?.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function renderAllCategories() {
+  const barEl = document.getElementById("category-bar");
+  const drawerChipsEl = document.getElementById("left-cat-chips");
+  const footerCatsEl = document.getElementById("footer-dynamic-cats");
+  const leftDrawer = document.getElementById("left-drawer");
+
+  if (barEl) {
+    const allBtn = `<button type="button" class="filter-btn ${activeCategory === "all" ? "active" : ""}" data-filter="all">All Products</button>`;
+    const catBtns = storeCategories.map(cat =>
+      `<button type="button" class="filter-btn ${activeCategory === cat ? "active" : ""}" data-filter="${escapeHtml(cat)}">${escapeHtml(formatCategoryLabel(cat))}</button>`
+    ).join("");
+    barEl.innerHTML = allBtn + catBtns;
+
+    barEl.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectCategoryAndScroll(btn.dataset.filter, false));
+    });
+  }
+
+  if (drawerChipsEl) {
+    const allChip = `<button type="button" class="chip-btn" data-jump-cat="all">All</button>`;
+    const catChips = storeCategories.map(cat =>
+      `<button type="button" class="chip-btn" data-jump-cat="${escapeHtml(cat)}">${escapeHtml(formatCategoryLabel(cat))}</button>`
+    ).join("");
+    drawerChipsEl.innerHTML = allChip + catChips;
+
+    drawerChipsEl.querySelectorAll("[data-jump-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        leftDrawer?.classList.add("hidden");
+        selectCategoryAndScroll(btn.dataset.jumpCat, true);
+      });
+    });
+  }
+
+  if (footerCatsEl) {
+    const popularSlice = storeCategories.slice(0, 8);
+    footerCatsEl.innerHTML = popularSlice.map(cat =>
+      `<a href="#collections" class="footer-cat-link" data-cat="${escapeHtml(cat)}">${escapeHtml(formatCategoryLabel(cat))}</a>`
+    ).join("");
+
+    footerCatsEl.querySelectorAll(".footer-cat-link").forEach(link => {
+      link.addEventListener("click", () => {
+        selectCategoryAndScroll(link.dataset.cat, false);
+      });
+    });
+  }
+}
+
 function initTheme() {
   const savedTheme = localStorage.getItem("ahabib_theme") || "light";
   applyTheme(savedTheme === "dark");
@@ -257,8 +347,14 @@ function getDeliveryCharge() {
 
 function getCombinedCatalog() {
   const map = new Map();
-  STARTER_PRODUCTS.forEach(p => map.set(p.id, { ...p, isStarter: true }));
-  firestoreProducts.forEach(p => map.set(p.id, { ...p, isStarter: false }));
+  STARTER_PRODUCTS.forEach(p => {
+    if (!hiddenStarterIds.has(p.id)) {
+      map.set(p.id, { ...p, isStarter: true });
+    }
+  });
+  firestoreProducts.forEach(p => {
+    map.set(p.id, { ...p, isStarter: false });
+  });
   return Array.from(map.values());
 }
 
@@ -276,14 +372,6 @@ function getAverageRating(p) {
   if (!list.length) return { avg: "4.9", count: 0 };
   const sum = list.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
   return { avg: (sum / list.length).toFixed(1), count: list.length };
-}
-
-function escapeHtml(str = "") {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function initBrandAndLinks() {
@@ -346,7 +434,7 @@ function initScrollAnimations() {
   document.querySelectorAll(".reveal-on-scroll").forEach(el => observer.observe(el));
 }
 
-function listenAboutRealtime() {
+function listenSettingsRealtime() {
   try {
     onSnapshot(doc(db, "settings", "about"), (snap) => {
       if (snap.exists()) {
@@ -355,6 +443,27 @@ function listenAboutRealtime() {
         if (data.body) document.getElementById("about-body").textContent = data.body;
       }
     });
+  } catch (e) {}
+
+  try {
+    onSnapshot(doc(db, "settings", "categories"), (snap) => {
+      const savedList = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : [];
+      storeCategories = Array.from(new Set([...DEFAULT_CATEGORIES, ...savedList].filter(Boolean)));
+      if (activeCategory !== "all" && !storeCategories.includes(activeCategory)) {
+        activeCategory = "all";
+      }
+      renderAllCategories();
+      renderProducts();
+    }, () => renderAllCategories());
+  } catch (e) {
+    renderAllCategories();
+  }
+
+  try {
+    onSnapshot(doc(db, "settings", "hidden_starters"), (snap) => {
+      hiddenStarterIds = new Set(snap.exists() && Array.isArray(snap.data().ids) ? snap.data().ids : []);
+      renderProducts();
+    }, () => {});
   } catch (e) {}
 }
 
@@ -471,12 +580,10 @@ function renderProducts() {
     const resetBtn = document.getElementById("reset-filter-btn");
     if (resetBtn) {
       resetBtn.onclick = () => {
-        activeCategory = "all";
         searchTerm = "";
         document.getElementById("product-search").value = "";
         document.getElementById("clear-search-btn").classList.add("hidden");
-        setActiveCategoryTab("all");
-        renderProducts();
+        selectCategoryAndScroll("all", false);
       };
     }
     return;
@@ -894,7 +1001,6 @@ document.getElementById("checkout-form").addEventListener("submit", async (e) =>
   }
 });
 
-// WhatsApp order: includes full item details, NO email notification sent
 document.getElementById("wa-order-btn").addEventListener("click", async () => {
   if (!bag.length) return alert("Add items to your bag first.");
   const zone = document.getElementById("delivery-zone").value;
@@ -952,7 +1058,6 @@ document.getElementById("wa-order-btn").addEventListener("click", async () => {
   window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
 });
 
-/* Step-by-Step Order Tracking */
 document.getElementById("track-order-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const rawInput = document.getElementById("track-query").value.trim();
@@ -1043,7 +1148,6 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
   }
 });
 
-/* Studio Inquiry — Direct Email via FormSubmit + Optional Firestore Backup */
 document.getElementById("inquiry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const status = document.getElementById("inq-status");
@@ -1092,38 +1196,10 @@ document.getElementById("inquiry-form").addEventListener("submit", async (e) => 
   }
 });
 
-/* Navigation, Search, Sort & Modals */
-function setActiveCategoryTab(cat) {
-  document.querySelectorAll(".filter-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.filter === cat);
-  });
-}
-
-document.querySelectorAll(".filter-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    activeCategory = btn.dataset.filter;
-    setActiveCategoryTab(activeCategory);
-    renderProducts();
-  });
-});
-
-document.querySelectorAll("[data-jump-cat]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    activeCategory = btn.dataset.jumpCat;
-    setActiveCategoryTab(activeCategory);
-    renderProducts();
-    document.getElementById("collections").scrollIntoView({ behavior: "smooth" });
-  });
-});
-
-document.querySelectorAll(".slide-cat-btn, .footer-cat-link").forEach(el => {
+document.querySelectorAll(".slide-cat-btn").forEach(el => {
   el.addEventListener("click", () => {
     const cat = el.dataset.cat;
-    if (!cat) return;
-    activeCategory = cat;
-    setActiveCategoryTab(cat);
-    renderProducts();
-    document.getElementById("collections").scrollIntoView({ behavior: "smooth" });
+    if (cat) selectCategoryAndScroll(cat, true);
   });
 });
 
@@ -1187,9 +1263,10 @@ initTheme();
 initBrandAndLinks();
 initSlideshow();
 initScrollAnimations();
+renderAllCategories();
 saveAndRenderBag();
 renderProducts();
 renderNotifications();
+listenSettingsRealtime();
 listenCatalogRealtime();
 listenNotificationsRealtime();
-listenAboutRealtime();
