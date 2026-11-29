@@ -3,63 +3,453 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ahabib — Multi-Admin Studio</title>
+  <title>Ahabib — Admin Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .admin-box { max-width: 900px; margin: 24px auto; padding: 0 18px 40px; }
-    .admin-card {
-      background: #fff; border: 1px solid #E2DDD2; border-radius: 10px;
-      padding: 18px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(10,31,24,0.05);
-      color: #161A18;
+    :root {
+      --surface-bg: #f3f6f4;
+      --surface-card: #ffffff;
+      --surface-soft: #f8faf9;
+      --ink-primary: #0f241d;
+      --ink-secondary: #586a63;
+      --line-subtle: #dfe7e3;
+      --brand-emerald: #0f5132;
+      --brand-emerald-soft: #e6f3ec;
+      --brand-gold: #c59b27;
+      --brand-gold-soft: #fbf5e4;
+      --danger-red: #b42318;
+      --danger-soft: #fef3f2;
     }
-    .admin-card h3 { font-size: 1.5rem; color: #0A1F18; margin-bottom: 10px; }
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
-    }
-    .stat-box {
-      background: #FAF8F5; border: 1px solid #E2DDD2; border-left: 4px solid #D4AF37;
-      border-radius: 8px; padding: 12px;
-    }
-    .stat-num { font-size: 1.45rem; font-weight: 700; color: #0A1F18; }
-    .stat-label { font-size: 0.72rem; color: #5C6863; font-weight: 600; text-transform: uppercase; }
 
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge {
-      background: #0A1F18; color: #D4AF37; padding: 4px 10px;
-      border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    * { box-sizing: border-box; }
+    body {
+      background: var(--surface-bg);
+      color: var(--ink-primary);
+      margin: 0;
     }
-    .alert-pill {
-      background: #FFF6D6; border: 1px solid #D4AF37; color: #0A1F18;
-      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem;
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
-    .order-item-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
-    .order-item-card {
-      display: flex; gap: 9px; align-items: flex-start;
-      background: #FAF8F5; border: 1px solid #E2DDD2; border-radius: 8px; padding: 8px;
+
+    @keyframes barShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .anim-card {
+      animation: cardEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .admin-shell {
+      max-width: 940px;
+      margin: 20px auto;
+      padding: 0 16px 56px;
+    }
+
+    .panel-box {
+      background: var(--surface-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(15, 36, 29, 0.04);
+    }
+
+    .panel-title {
+      font-size: 1.35rem;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .flex-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-enable {
+      background: var(--surface-soft);
+      color: var(--ink-primary);
+      border: 1px solid #cbd6d0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-enable:hover {
+      border-color: var(--brand-emerald);
+      color: var(--brand-emerald);
+    }
+    .btn-enable.is-enabled {
+      background: var(--brand-emerald);
+      color: #ffffff;
+      border-color: var(--brand-emerald);
+      box-shadow: 0 4px 12px rgba(15, 81, 50, 0.22);
+    }
+
+    .btn-excel {
+      background: #146c43;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btn-excel:hover {
+      background: #0f5132;
+      transform: translateY(-1px);
+    }
+
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .target-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .target-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .target-pct {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brand-emerald);
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2ebe6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f5132, #228b5b, #c59b27, #0f5132);
+      background-size: 220% 100%;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: barShimmer 3s linear infinite;
+    }
+    .target-goal-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+    .target-goal-input {
+      width: 82px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #c9d4ce;
+      background: #fff;
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat-tile {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .stat-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand-emerald);
+    }
+    .stat-tile.active {
+      background: var(--brand-emerald-soft);
+      border-color: var(--brand-emerald);
+    }
+    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--ink-primary); }
+    .stat-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--ink-secondary); margin-top: 2px; }
+
+    .orders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .order-cart-box {
+      background: #ffffff;
+      border: 1px solid var(--line-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 36, 29, 0.05);
+      animation: cardEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .order-cart-header {
+      background: linear-gradient(90deg, #f4f8f6 0%, #fbf9f2 100%);
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--line-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .order-cart-body { padding: 14px 15px; }
+    .order-info-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .info-pill {
+      background: var(--surface-soft);
+      border: 1px solid #e6ece9;
+      border-radius: 9px;
+      padding: 7px 10px;
       font-size: 0.78rem;
     }
-    .order-item-card img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+    .cart-line-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cart-line-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e4ece8;
+      background: #fcfdfb;
+      transition: background 0.15s ease;
+    }
+    .cart-line-item:hover { background: #f3f8f5; }
+    .cart-line-left { display: flex; align-items: center; gap: 10px; }
+    .cart-line-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line-subtle);
+    }
+    .order-cart-footer {
+      background: var(--surface-soft);
+      border-top: 1px solid var(--line-subtle);
+      padding: 10px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .danger-btn {
-      background: #9E2A2B; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    .tag-dark {
+      background: var(--brand-emerald);
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
     }
-    .edit-btn {
-      background: #153A2D; color: #D4AF37; border: none; padding: 6px 12px;
-      border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    .tag-gold {
+      background: var(--brand-gold-soft);
+      color: #7c5b04;
+      border: 1px solid #e5cb7c;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
     }
-    .accept-btn {
-      background: #1E7E48; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    .time-sm {
+      font-size: 0.69rem;
+      color: var(--ink-secondary);
+      background: #eef2f0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .date-field {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd6d0;
+      background: #fff;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+    .notif-list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .notif-card-item {
+      border: 1px solid var(--line-subtle);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+      animation: cardEnter 0.24s ease both;
+    }
+    .notif-card-item:hover {
+      border-color: var(--brand-emerald);
+      transform: translateY(-1px);
+    }
+    .notif-card-item.is-accepted {
+      border-left: 4px solid var(--brand-emerald);
+      background: var(--brand-emerald-soft);
+    }
+    .notif-drawer-btns {
+      display: none;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd6d0;
+    }
+    .notif-card-item.open .notif-drawer-btns { display: flex; }
+
+    .section-body-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-subtle);
+      animation: cardEnter 0.24s ease both;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+    .upload-box {
+      border: 1px dashed #b7c6be;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .upload-box label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 6px; }
+    .preview-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .preview-strip img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-subtle); }
+
+    .cat-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .cat-tag button {
+      background: none;
+      border: none;
+      color: var(--danger-red);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .act-accept {
+      background: var(--brand-emerald);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-edit {
+      background: var(--brand-gold-soft);
+      color: #6d4f00;
+      border: 1px solid #e0c36b;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-delete {
+      background: var(--danger-soft);
+      color: var(--danger-red);
+      border: 1px solid #f5c2be;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
     }
     .status-select {
-      padding: 6px 10px; border-radius: 6px; border: 1px solid #E2DDD2;
-      font-family: inherit; font-size: 0.8rem; background: #FAF8F5; color: #161A18;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid #cbd6d0;
+      background: #fff;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
     }
-    .prod-thumb {
-      width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid #E2DDD2;
+    .prod-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf2ef;
+    }
+    .prod-item-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line-subtle);
     }
   </style>
 </head>
@@ -74,138 +464,246 @@
     </div>
   </header>
 
-  <main class="admin-box">
-    <section id="login-section" class="admin-card">
-      <h2>Authorized Staff Sign In</h2>
-      <p class="muted-text" style="margin-bottom:12px;">Sign in to manage daily/monthly order stats, payment confirmations, full order item details, products, notifications, and About Ahabib.</p>
+  <main class="admin-shell">
+    <!-- Manual Login Only -->
+    <section id="login-section" class="panel-box anim-card">
+      <h2>Admin Sign In</h2>
+      <p class="muted-text" style="margin-bottom:12px;">Sign in manually with your authorized admin account.</p>
       <form id="admin-login-form" class="checkout-form">
-        <input type="email" id="admin-email" placeholder="Admin Email" required />
-        <input type="password" id="admin-pass" placeholder="Password" required />
-        <button type="submit" class="btn-gold">Sign In to Admin</button>
+        <input type="email" id="admin-email" placeholder="Admin Email" autocomplete="off" required />
+        <input type="password" id="admin-pass" placeholder="Password" autocomplete="new-password" required />
+        <button type="submit" class="btn-gold">Sign In</button>
         <p id="login-msg" class="status-text"></p>
       </form>
     </section>
 
     <div id="dashboard-section" class="hidden">
-      <!-- Today & Monthly Order Summary -->
-      <section class="admin-card">
-        <h3>Today & Monthly Order Overview</h3>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-num" id="stat-today-total">0</div>
-            <div class="stat-label">Total Orders Today</div>
+      <!-- Target Progress, Percentage Achievement & Excel Export -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">Order Target & Achievement</h3>
+          <button type="button" class="btn-excel" id="download-excel-btn">Download Orders & Customers (Excel)</button>
+        </div>
+
+        <div class="targets-grid">
+          <div class="target-card">
+            <div class="target-top">
+              <strong>Today Order Target</strong>
+              <span class="target-pct" id="today-target-pct">0%</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--ink-secondary);">
+              Achieved: <strong id="today-achieved-count">0</strong> / <strong id="today-goal-display">10</strong> orders
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="today-progress-bar"></div>
+            </div>
+            <div class="target-goal-row">
+              <span>Daily Target:</span>
+              <input type="number" min="1" id="today-target-input" class="target-goal-input" value="10" />
+            </div>
           </div>
-          <div class="stat-box">
-            <div class="stat-num" id="stat-today-pending">0</div>
-            <div class="stat-label">Pending Orders Today</div>
+
+          <div class="target-card">
+            <div class="target-top">
+              <strong>Monthly Order Target</strong>
+              <span class="target-pct" id="month-target-pct">0%</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--ink-secondary);">
+              Achieved: <strong id="month-achieved-count">0</strong> / <strong id="month-goal-display">200</strong> orders
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="month-progress-bar"></div>
+            </div>
+            <div class="target-goal-row">
+              <span>Monthly Target:</span>
+              <input type="number" min="1" id="month-target-input" class="target-goal-input" value="200" />
+            </div>
           </div>
-          <div class="stat-box">
-            <div class="stat-num" id="stat-today-delivered">0</div>
-            <div class="stat-label">Delivered Today</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="stat-month-total">0</div>
-            <div class="stat-label">Monthly Total Orders</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="stat-month-delivered">0</div>
-            <div class="stat-label">Monthly Delivered</div>
-          </div>
+        </div>
+
+        <div class="stats-row">
+          <button type="button" class="stat-tile" data-view="today-all">
+            <div class="stat-val" id="cnt-today-all">0</div>
+            <div class="stat-lbl">Today Total Order</div>
+          </button>
+          <button type="button" class="stat-tile" data-view="today-pending">
+            <div class="stat-val" id="cnt-today-pending">0</div>
+            <div class="stat-lbl">Today Pending</div>
+          </button>
+          <button type="button" class="stat-tile" data-view="today-delivered">
+            <div class="stat-val" id="cnt-today-delivered">0</div>
+            <div class="stat-lbl">Today Delivered</div>
+          </button>
+          <button type="button" class="stat-tile" data-view="month-all">
+            <div class="stat-val" id="cnt-month-all">0</div>
+            <div class="stat-lbl">Monthly Total Order</div>
+          </button>
+          <button type="button" class="stat-tile" data-view="month-delivered">
+            <div class="stat-val" id="cnt-month-delivered">0</div>
+            <div class="stat-lbl">Monthly Delivered</div>
+          </button>
         </div>
       </section>
 
-      <!-- Payment & Order Alerts -->
-      <section class="admin-card">
-        <h3>Order Request & Delivery Payment Alerts</h3>
-        <div id="admin-alerts-list">No payment alerts right now.</div>
-      </section>
-
-      <!-- Add / Edit Product Form -->
-      <section class="admin-card">
-        <div class="row-between">
-          <h3 id="product-form-heading">Add New Product</h3>
-          <button type="button" class="btn-ghost-sm hidden" id="cancel-edit-btn">Cancel Edit</button>
+      <!-- Selected Order Cart View -->
+      <section id="orders-cart-section" class="panel-box hidden anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title" id="orders-cart-heading">Order Carts</h3>
+          <button type="button" class="btn-enable" id="close-cart-view-btn">Close View</button>
         </div>
-        <form id="add-product-form" class="checkout-form" style="margin-top:8px;">
-          <input type="hidden" id="edit-prod-id" />
-          <input type="text" id="prod-name" placeholder="Product Name / Title" required />
-          <select id="prod-cat">
-            <option value="men-shirt">Men Shirt</option>
-            <option value="panjabi">Panjabi</option>
-            <option value="t-shirt">T-Shirt</option>
-            <option value="long-pant">Long Pant</option>
-            <option value="underwear">Underwear</option>
-            <option value="women">Women</option>
-            <option value="baby">Baby</option>
-            <option value="lifestyle">Lifestyle</option>
-            <option value="device">Device</option>
-            <option value="mobile-accessories">Mobile Accessories</option>
-            <option value="laptop-accessories">Laptop Accessories</option>
-            <option value="leather-bag">Leather Bag</option>
-            <option value="leather-shoes">Leather Shoes</option>
-            <option value="shoes">Shoes</option>
-            <option value="watch">Watch</option>
-            <option value="cosmetics">Cosmetics</option>
-          </select>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-            <input type="number" id="prod-price" placeholder="Price (৳)" required />
-            <input type="number" id="prod-compare" placeholder="Old Price (optional)" />
-            <input type="number" id="prod-stock" placeholder="Stock Qty *" required />
+        <div id="orders-cart-container" class="orders-stack"></div>
+      </section>
+
+      <!-- Date-Wise Notifications (Click -> Accept & Delete) -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">Date-Wise Notifications</h3>
+          <span class="time-sm" id="notif-active-date">Select Date</span>
+        </div>
+
+        <div class="filter-strip">
+          <input type="date" id="notif-date-picker" class="date-field" />
+          <button type="button" class="btn-gold" id="load-date-notifs-btn" style="padding:7px 12px; font-size:0.78rem;">Show Notifications</button>
+          <button type="button" class="btn-enable" id="load-today-notifs-btn">Today</button>
+        </div>
+
+        <div id="date-notifs-container" class="notif-list-box">
+          <p class="muted-text">Pick a date and tap <strong>Show Notifications</strong>. Tap any item to Accept or Delete.</p>
+        </div>
+      </section>
+
+      <!-- Enable Button Section: Add / Edit Product -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title" id="prod-section-title">Add / Edit Product</h3>
+          <button type="button" class="btn-enable" data-enable-target="prod-panel">Enable</button>
+        </div>
+
+        <div id="prod-panel" class="section-body-panel hidden">
+          <div class="flex-bar" style="margin-bottom:8px;">
+            <span class="muted-text" style="font-size:0.78rem;">2 Image Links + Upload from Device</span>
+            <button type="button" class="btn-ghost-sm hidden" id="cancel-prod-edit">Cancel Edit</button>
           </div>
-          <input type="url" id="prod-img" placeholder="Picture URL (https://...)" required />
-          <textarea id="prod-desc" rows="2" placeholder="Full product description & details..." required></textarea>
-          <button type="submit" class="btn-gold" id="save-prod-btn">Publish Product</button>
-          <p id="add-prod-status" class="status-text"></p>
-        </form>
+
+          <form id="product-form" class="checkout-form">
+            <input type="hidden" id="prod-edit-id" />
+            <input type="text" id="prod-name-input" placeholder="Product Name" required />
+            <select id="prod-cat-select"></select>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+              <input type="number" id="prod-price-input" placeholder="Price (৳)" required />
+              <input type="number" id="prod-compare-input" placeholder="Old Price (optional)" />
+              <input type="number" id="prod-stock-input" placeholder="Stock Qty *" required />
+            </div>
+
+            <div class="two-col">
+              <input type="url" id="prod-link-1" placeholder="Image Link 1 (https://...)" />
+              <input type="url" id="prod-link-2" placeholder="Image Link 2 (https://...)" />
+            </div>
+
+            <div class="upload-box">
+              <label for="prod-device-file">Upload Picture from Device</label>
+              <input type="file" id="prod-device-file" accept="image/*" />
+              <div id="prod-img-thumbs" class="preview-strip"></div>
+            </div>
+
+            <textarea id="prod-desc-input" rows="2" placeholder="Product description..." required></textarea>
+            <button type="submit" class="btn-gold" id="prod-submit-btn">Save Product</button>
+            <p id="prod-form-msg" class="status-text"></p>
+          </form>
+        </div>
       </section>
 
-      <!-- Customer & WhatsApp Orders with Full Item Details & Pictures -->
-      <section class="admin-card">
-        <h3>Orders (Web & WhatsApp) — Full Details & Pictures</h3>
-        <div id="orders-list">Loading orders...</div>
+      <!-- Enable Button Section: Categories -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">Categories (Add / Delete)</h3>
+          <button type="button" class="btn-enable" data-enable-target="cat-panel">Enable</button>
+        </div>
+
+        <div id="cat-panel" class="section-body-panel hidden">
+          <form id="category-form" class="checkout-form">
+            <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+              <input type="text" id="cat-name-input" placeholder="Category name (e.g., perfume, kids)" required />
+              <button type="submit" class="btn-emerald" style="padding:0 16px;">Add</button>
+            </div>
+            <p id="cat-form-msg" class="status-text"></p>
+          </form>
+          <div id="categories-chips-box" class="cat-tags"></div>
+        </div>
       </section>
 
-      <!-- Edit About Ahabib -->
-      <section class="admin-card">
-        <h3>Edit About Ahabib</h3>
-        <form id="about-form" class="checkout-form">
-          <input type="text" id="about-title-input" placeholder="About Title (e.g., About Ahabib)" required />
-          <textarea id="about-body-input" rows="3" placeholder="Write Ahabib's long-term story and trust promise..." required></textarea>
-          <button type="submit" class="btn-emerald">Save About Ahabib</button>
-          <p id="about-status" class="status-text"></p>
-        </form>
+      <!-- Enable Button Section: Edit About Ahabib -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">Edit About Ahabib</h3>
+          <button type="button" class="btn-enable" data-enable-target="about-panel">Enable</button>
+        </div>
+
+        <div id="about-panel" class="section-body-panel hidden">
+          <form id="about-edit-form" class="checkout-form">
+            <input type="text" id="about-title-field" placeholder="About Title" required />
+            <textarea id="about-body-field" rows="3" placeholder="About Ahabib description..." required></textarea>
+            <button type="submit" class="btn-emerald">Save About</button>
+            <p id="about-form-msg" class="status-text"></p>
+          </form>
+        </div>
       </section>
 
-      <!-- Post Notification -->
-      <section class="admin-card">
-        <h3>Post Store Notification</h3>
-        <form id="add-notif-form" class="checkout-form">
-          <input type="text" id="notif-title" placeholder="Notification Title" required />
-          <input type="text" id="notif-msg" placeholder="Notification message..." required />
-          <button type="submit" class="btn-emerald">Publish Notification</button>
-          <p id="notif-status" class="status-text"></p>
-        </form>
+      <!-- Enable Button Section: Post Store Notification -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">Post Store Notification</h3>
+          <button type="button" class="btn-enable" data-enable-target="notif-post-panel">Enable</button>
+        </div>
+
+        <div id="notif-post-panel" class="section-body-panel hidden">
+          <form id="notif-create-form" class="checkout-form">
+            <input type="text" id="notif-title-field" placeholder="Notification Title" required />
+            <input type="text" id="notif-msg-field" placeholder="Notification Message" required />
+            <button type="submit" class="btn-emerald">Publish Notification</button>
+            <p id="notif-form-msg" class="status-text"></p>
+          </form>
+        </div>
       </section>
 
-      <!-- Studio Messages -->
-      <section class="admin-card">
-        <h3>Studio Messages</h3>
-        <div id="messages-list">Loading messages...</div>
-      </section>
+      <!-- Enable Button Section: All Products (Starter + Custom) -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">All Store Products (Edit / Delete)</h3>
+          <button type="button" class="btn-enable" data-enable-target="all-prods-panel">Enable</button>
+        </div>
 
-      <!-- Manage All Firestore Products -->
-      <section class="admin-card">
-        <h3>All Store Products (Edit or Delete Anytime)</h3>
-        <div id="admin-products-list">Loading products...</div>
+        <div id="all-prods-panel" class="section-body-panel hidden">
+          <div id="all-prods-container">Loading products...</div>
+        </div>
       </section>
     </div>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, updateDoc, deleteDoc, serverTimestamp, query, orderBy
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      setPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      addDoc,
+      onSnapshot,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp,
+      query,
+      orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -218,25 +716,106 @@
       measurementId: "G-7PXD945CTR"
     };
 
+    const DEFAULT_CATS = [
+      "men-shirt", "panjabi", "t-shirt", "long-pant", "underwear",
+      "women", "baby", "lifestyle", "device", "mobile-accessories",
+      "laptop-accessories", "leather-bag", "leather-shoes", "shoes",
+      "watch", "cosmetics"
+    ];
+
+    const STARTER_ITEMS = [
+      { id: "p1", name: "Executive Poplin Men Shirt", category: "men-shirt", price: 1850, compareAtPrice: 2200, stock: 18, sold: 54, description: "Crisp cotton-blend tailored shirt with refined collar and clean cuffs.", image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=80" },
+      { id: "p2", name: "Royal Embroidered Panjabi", category: "panjabi", price: 3200, compareAtPrice: 3800, stock: 12, sold: 78, description: "Classic panjabi with subtle tonal embroidery for festive and Friday wear.", image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80" },
+      { id: "p3", name: "Heavyweight Luxury T-Shirt", category: "t-shirt", price: 1150, compareAtPrice: 1400, stock: 25, sold: 112, description: "Soft combed cotton t-shirt that keeps its shape wash after wash.", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80" },
+      { id: "p4", name: "Tailored Chino Long Pant", category: "long-pant", price: 2150, compareAtPrice: 2500, stock: 15, sold: 46, description: "Stretch-comfort long pant cut for smart daily wear and travel.", image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&q=80" },
+      { id: "p5", name: "Breathable Bamboo Trunk Underwear", category: "underwear", price: 750, compareAtPrice: 900, stock: 32, sold: 89, description: "Tag-free, moisture-wicking waistband trunk designed for all-day comfort.", image: "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?w=800&q=80" },
+      { id: "p6", name: "Emerald Zari Festive Dress", category: "women", price: 6500, compareAtPrice: 7800, stock: 9, sold: 63, description: "Elegant women dress in rich emerald drape with delicate gold zari accents.", image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80" },
+      { id: "p7", name: "Soft Organic Baby Dress & Romper Set", category: "baby", price: 1650, compareAtPrice: 1950, stock: 20, sold: 58, description: "Ultra-gentle baby dress set made for delicate skin with easy snap closure.", image: "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=800&q=80" },
+      { id: "p8", name: "Amber & Cedar Lifestyle Set", category: "lifestyle", price: 2650, compareAtPrice: 3200, stock: 14, sold: 41, description: "Refined lifestyle home piece for warm ambiance and modern living spaces.", image: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?w=800&q=80" },
+      { id: "p9", name: "Smart Fitness & Call Device Watch", category: "device", price: 4200, compareAtPrice: 4900, stock: 8, sold: 37, description: "Sleek smart device with bright display, health tracking, and long battery life.", image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800&q=80" },
+      { id: "p10", name: "MagSafe Braided Mobile Charger & Power Kit", category: "mobile-accessories", price: 1490, compareAtPrice: 1750, stock: 28, sold: 84, description: "Fast-charging mobile accessory bundle with reinforced cable and surge protection.", image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&q=80" },
+      { id: "p11", name: "Aluminum Laptop Stand & USB-C Hub", category: "laptop-accessories", price: 2850, compareAtPrice: 3300, stock: 11, sold: 49, description: "Ergonomic laptop accessory elevating screen angle with multi-port connectivity.", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80" },
+      { id: "p12", name: "Heritage Leather Bag", category: "leather-bag", price: 4900, compareAtPrice: 5600, stock: 0, sold: 66, description: "Structured leather bag with brass hardware and spacious interior compartments.", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80" }
+    ];
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentProductsCache = [];
-    let unsubOrders = null;
-    let unsubMessages = null;
-    let unsubProducts = null;
-    let unsubAlerts = null;
+    let ordersData = [];
+    let dbProducts = [];
+    let hiddenStarters = new Set();
+    let categoriesList = [...DEFAULT_CATS];
+    let combinedNotifs = [];
+    let selectedNotifDate = "";
+    let currentOrderView = "";
+    let uploadedDeviceImg = "";
+    let unsubList = [];
 
-    function cleanupListeners() {
-      if (unsubOrders) unsubOrders();
-      if (unsubMessages) unsubMessages();
-      if (unsubProducts) unsubProducts();
-      if (unsubAlerts) unsubAlerts();
+    function cleanup() {
+      unsubList.forEach(fn => { if (typeof fn === "function") fn(); });
+      unsubList = [];
     }
 
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function shortDateTime(ts) {
+      const dt = ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
+      if (!dt || Number.isNaN(dt.getTime())) return "Now";
+      return dt.toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function csvEscape(val) {
+      const s = String(val ?? "").replaceAll('"', '""');
+      return `"${s}"`;
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image"));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.querySelectorAll("[data-enable-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.enableTarget;
+        const panel = document.getElementById(targetId);
+        if (!panel) return;
+        const willOpen = panel.classList.contains("hidden");
+        panel.classList.toggle("hidden", !willOpen);
+        btn.classList.toggle("is-enabled", willOpen);
+        btn.textContent = willOpen ? "Enabled" : "Enable";
+      });
+    });
+
+    setPersistence(auth, browserSessionPersistence).catch(() => {});
+
     onAuthStateChanged(auth, async (user) => {
-      cleanupListeners();
+      cleanup();
       if (!user) {
         document.getElementById("login-section").classList.remove("hidden");
         document.getElementById("dashboard-section").classList.add("hidden");
@@ -244,9 +823,9 @@
         return;
       }
 
-      const adminSnap = await getDoc(doc(db, "admins", user.uid));
-      if (!adminSnap.exists()) {
-        document.getElementById("login-msg").textContent = `Access denied. Add UID to Firestore 'admins': ${user.uid}`;
+      const snap = await getDoc(doc(db, "admins", user.uid));
+      if (!snap.exists()) {
+        document.getElementById("login-msg").textContent = `Access denied for UID: ${user.uid}`;
         await signOut(auth);
         return;
       }
@@ -254,86 +833,478 @@
       document.getElementById("login-section").classList.add("hidden");
       document.getElementById("dashboard-section").classList.remove("hidden");
       document.getElementById("logout-btn").classList.remove("hidden");
-      loadAboutIntoForm();
-      startAdminStreams();
-    });
 
-    async function loadAboutIntoForm() {
-      const snap = await getDoc(doc(db, "settings", "about"));
-      if (snap.exists()) {
-        document.getElementById("about-title-input").value = snap.data().title || "About Ahabib";
-        document.getElementById("about-body-input").value = snap.data().body || "";
-      } else {
-        document.getElementById("about-title-input").value = "About Ahabib";
-        document.getElementById("about-body-input").value =
-          "Ahabib is built as a long-term, trustworthy store for apparel, lifestyle, devices, and accessories.";
-      }
-    }
+      document.getElementById("today-target-input").value = localStorage.getItem("ahabib_today_target") || "10";
+      document.getElementById("month-target-input").value = localStorage.getItem("ahabib_month_target") || "200";
+      document.getElementById("notif-date-picker").value = toDateKey(new Date());
+
+      loadAbout();
+      subscribeAll();
+    });
 
     document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      document.getElementById("login-msg").textContent = "Signing in...";
       try {
+        await setPersistence(auth, browserSessionPersistence);
         await signInWithEmailAndPassword(
           auth,
           document.getElementById("admin-email").value.trim(),
           document.getElementById("admin-pass").value
         );
-      } catch (err) {
+        document.getElementById("admin-login-form").reset();
+      } catch {
         document.getElementById("login-msg").textContent = "Invalid email or password.";
       }
     });
 
-    document.getElementById("logout-btn").onclick = () => signOut(auth);
-
-    function resetProductForm() {
-      document.getElementById("edit-prod-id").value = "";
-      document.getElementById("add-product-form").reset();
-      document.getElementById("product-form-heading").textContent = "Add New Product";
-      document.getElementById("save-prod-btn").textContent = "Publish Product";
-      document.getElementById("cancel-edit-btn").classList.add("hidden");
-    }
-
-    document.getElementById("cancel-edit-btn").onclick = resetProductForm;
-
-    window.startEditProduct = (prodId) => {
-      const p = currentProductsCache.find(item => item.id === prodId);
-      if (!p) return;
-      document.getElementById("edit-prod-id").value = p.id;
-      document.getElementById("prod-name").value = p.name || "";
-      document.getElementById("prod-cat").value = p.category || "lifestyle";
-      document.getElementById("prod-price").value = p.price || "";
-      document.getElementById("prod-compare").value = p.compareAtPrice || "";
-      document.getElementById("prod-stock").value = p.stock ?? 0;
-      document.getElementById("prod-img").value = p.image || "";
-      document.getElementById("prod-desc").value = p.description || "";
-      document.getElementById("product-form-heading").textContent = `Editing: ${p.name}`;
-      document.getElementById("save-prod-btn").textContent = "Update Product";
-      document.getElementById("cancel-edit-btn").classList.remove("hidden");
-      document.getElementById("add-product-form").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("logout-btn").onclick = async () => {
+      currentOrderView = "";
+      document.getElementById("orders-cart-section").classList.add("hidden");
+      await signOut(auth);
     };
 
-    document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+    document.getElementById("download-excel-btn").addEventListener("click", () => {
+      const headers = [
+        "Order ID", "Date & Time", "Customer Name", "Phone", "Address",
+        "Delivery Zone", "Payment Method", "Sender Number", "TrxID",
+        "Items Summary", "Subtotal (BDT)", "Delivery (BDT)", "Total (BDT)", "Status"
+      ];
+
+      const rows = ordersData.map(({ id, data: o }) => {
+        const itemsText = Array.isArray(o.items)
+          ? o.items.map(i => `${i.name || "Item"}${i.size ? ` [${i.size}]` : ""} x${i.qty || 1}`).join(" | ")
+          : "";
+        return [
+          o.orderId || o.trackingCode || id,
+          shortDateTime(o.createdAt),
+          o.customerName || "Guest",
+          o.customerPhone || "",
+          o.address || "",
+          o.deliveryZone || "Dhaka",
+          o.paymentMethod || "",
+          o.senderNumber || "",
+          o.trxId || "",
+          itemsText,
+          Number(o.subtotal || 0),
+          Number(o.deliveryCharge || 0),
+          Number(o.totalAmount || 0),
+          o.status || "Awaiting Payment Confirmation"
+        ].map(csvEscape).join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.map(csvEscape).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ahabib-orders-customers-${toDateKey(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    function getFilteredOrders(mode) {
+      const now = new Date();
+      const todayKey = toDateKey(now);
+      const monthKey = `${now.getFullYear()}-${now.getMonth()}`;
+
+      return ordersData.filter(({ data: o }) => {
+        const dt = o.createdAt?.toDate ? o.createdAt.toDate() : now;
+        const isToday = toDateKey(dt) === todayKey;
+        const isMonth = `${dt.getFullYear()}-${dt.getMonth()}` === monthKey;
+        const st = o.status || "Awaiting Payment Confirmation";
+        const delivered = st === "Delivered";
+        const pending = !delivered && !o.acceptedByAdmin && st !== "Accepted" && st !== "Out for Delivery";
+
+        if (mode === "today-all") return isToday;
+        if (mode === "today-pending") return isToday && pending;
+        if (mode === "today-delivered") return isToday && delivered;
+        if (mode === "month-all") return isMonth;
+        if (mode === "month-delivered") return isMonth && delivered;
+        return false;
+      });
+    }
+
+    function refreshTargetsAndStats() {
+      const todayGoal = Math.max(1, Number(document.getElementById("today-target-input").value) || 10);
+      const monthGoal = Math.max(1, Number(document.getElementById("month-target-input").value) || 200);
+      localStorage.setItem("ahabib_today_target", String(todayGoal));
+      localStorage.setItem("ahabib_month_target", String(monthGoal));
+
+      const todayOrders = getFilteredOrders("today-all");
+      const monthOrders = getFilteredOrders("month-all");
+
+      const todayPct = Math.min(100, Math.round((todayOrders.length / todayGoal) * 100));
+      const monthPct = Math.min(100, Math.round((monthOrders.length / monthGoal) * 100));
+
+      document.getElementById("today-achieved-count").textContent = todayOrders.length;
+      document.getElementById("today-goal-display").textContent = todayGoal;
+      document.getElementById("today-target-pct").textContent = `${todayPct}%`;
+      document.getElementById("today-progress-bar").style.width = `${todayPct}%`;
+
+      document.getElementById("month-achieved-count").textContent = monthOrders.length;
+      document.getElementById("month-goal-display").textContent = monthGoal;
+      document.getElementById("month-target-pct").textContent = `${monthPct}%`;
+      document.getElementById("month-progress-bar").style.width = `${monthPct}%`;
+
+      document.getElementById("cnt-today-all").textContent = todayOrders.length;
+      document.getElementById("cnt-today-pending").textContent = getFilteredOrders("today-pending").length;
+      document.getElementById("cnt-today-delivered").textContent = getFilteredOrders("today-delivered").length;
+      document.getElementById("cnt-month-all").textContent = monthOrders.length;
+      document.getElementById("cnt-month-delivered").textContent = getFilteredOrders("month-delivered").length;
+
+      renderSelectedOrderCarts();
+    }
+
+    document.getElementById("today-target-input").addEventListener("input", refreshTargetsAndStats);
+    document.getElementById("month-target-input").addEventListener("input", refreshTargetsAndStats);
+
+    window.acceptOrderCart = async (docId) => {
+      await updateDoc(doc(db, "orders", docId), { status: "Accepted", acceptedByAdmin: true });
+    };
+
+    window.updateCartStatus = async (docId, newStatus) => {
+      await updateDoc(doc(db, "orders", docId), {
+        status: newStatus,
+        acceptedByAdmin: newStatus !== "Awaiting Payment Confirmation"
+      });
+    };
+
+    window.deleteOrderCart = async (docId) => {
+      if (!confirm("Delete this order cart?")) return;
+      await deleteDoc(doc(db, "orders", docId));
+    };
+
+    function renderSelectedOrderCarts() {
+      const section = document.getElementById("orders-cart-section");
+      const container = document.getElementById("orders-cart-container");
+
+      if (!currentOrderView) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      const titles = {
+        "today-all": "Today Total Order Carts",
+        "today-pending": "Today Pending Order Carts",
+        "today-delivered": "Today Delivered Order Carts",
+        "month-all": "Monthly Total Order Carts",
+        "month-delivered": "Monthly Delivered Order Carts"
+      };
+
+      const rows = getFilteredOrders(currentOrderView);
+      section.classList.remove("hidden");
+      document.getElementById("orders-cart-heading").textContent = `${titles[currentOrderView] || "Orders"} (${rows.length})`;
+
+      if (!rows.length) {
+        container.innerHTML = `<p class="muted-text">No order carts found for this selection.</p>`;
+        return;
+      }
+
+      const statusOptions = ["Awaiting Payment Confirmation", "Accepted", "Out for Delivery", "Delivered"];
+
+      container.innerHTML = rows.map(({ id: docId, data: o }) => {
+        const code = o.orderId || o.trackingCode || docId;
+        const items = Array.isArray(o.items) ? o.items : [];
+        return `
+          <div class="order-cart-box">
+            <div class="order-cart-header">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <strong>${o.customerName || "Guest"}</strong>
+                <span class="tag-gold">${code}</span>
+                <span class="time-sm">${shortDateTime(o.createdAt)}</span>
+              </div>
+              <span class="tag-dark">${o.status || "Awaiting Payment Confirmation"}</span>
+            </div>
+
+            <div class="order-cart-body">
+              <div class="order-info-pills">
+                <div class="info-pill"><strong>Phone:</strong> ${o.customerPhone || "-"}</div>
+                <div class="info-pill"><strong>Total:</strong> ৳${Number(o.totalAmount || 0).toLocaleString()} (Del: ৳${Number(o.deliveryCharge || 0)})</div>
+                <div class="info-pill"><strong>Payment:</strong> ${o.paymentMethod || "-"} • TrxID: ${o.trxId || "-"}</div>
+                <div class="info-pill"><strong>Address:</strong> ${o.address || "-"}</div>
+              </div>
+
+              <div class="cart-line-items">
+                ${items.map(item => `
+                  <div class="cart-line-item">
+                    <div class="cart-line-left">
+                      ${item.image ? `<img src="${item.image}" class="cart-line-img" alt="" />` : ""}
+                      <div>
+                        <strong>${item.name || "Item"}</strong><br/>
+                        <small style="color:var(--ink-secondary);">${item.size ? `Size: ${item.size} • ` : ""}Qty: ${item.qty}</small>
+                      </div>
+                    </div>
+                    <strong>৳${Number((item.price || 0) * (item.qty || 1)).toLocaleString()}</strong>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="order-cart-footer">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                ${!o.acceptedByAdmin ? `<button type="button" class="act-accept" onclick="window.acceptOrderCart('${docId}')">Accept</button>` : ""}
+                <select class="status-select" onchange="window.updateCartStatus('${docId}', this.value)">
+                  ${statusOptions.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <button type="button" class="act-delete" onclick="window.deleteOrderCart('${docId}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("[data-view]").forEach(tile => {
+      tile.addEventListener("click", () => {
+        const view = tile.dataset.view;
+        currentOrderView = currentOrderView === view ? "" : view;
+        document.querySelectorAll("[data-view]").forEach(t => t.classList.toggle("active", t.dataset.view === currentOrderView));
+        renderSelectedOrderCarts();
+        if (currentOrderView) {
+          document.getElementById("orders-cart-section").scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    });
+
+    document.getElementById("close-cart-view-btn").addEventListener("click", () => {
+      currentOrderView = "";
+      document.querySelectorAll("[data-view]").forEach(t => t.classList.remove("active"));
+      renderSelectedOrderCarts();
+    });
+
+    window.toggleNotifCard = (id) => {
+      const card = document.getElementById(`notif-card-${id}`);
+      if (card) card.classList.toggle("open");
+    };
+
+    window.acceptNotifItem = async (ev, colName, docId) => {
+      ev.stopPropagation();
+      await updateDoc(doc(db, colName, docId), { accepted: true, status: "Accepted" }).catch(() => {});
+    };
+
+    window.deleteNotifItem = async (ev, colName, docId) => {
+      ev.stopPropagation();
+      if (!confirm("Delete this notification?")) return;
+      await deleteDoc(doc(db, colName, docId)).catch(() => {});
+    };
+
+    function renderDateNotifs() {
+      const box = document.getElementById("date-notifs-container");
+      const badge = document.getElementById("notif-active-date");
+
+      if (!selectedNotifDate) {
+        badge.textContent = "Select Date";
+        box.innerHTML = `<p class="muted-text">Pick a date and tap <strong>Show Notifications</strong>.</p>`;
+        return;
+      }
+
+      badge.textContent = selectedNotifDate;
+      const matches = combinedNotifs.filter(n => n.dateKey === selectedNotifDate);
+
+      if (!matches.length) {
+        box.innerHTML = `<p class="muted-text">No notifications on <strong>${selectedNotifDate}</strong>.</p>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(n => `
+        <div id="notif-card-${n.id}" class="notif-card-item ${n.accepted ? "is-accepted" : ""}" onclick="window.toggleNotifCard('${n.id}')">
+          <div class="flex-bar">
+            <div>
+              <strong>${n.title}</strong>
+              ${n.accepted ? `<span class="tag-dark" style="margin-left:6px;">Accepted</span>` : ""}
+            </div>
+            <span class="time-sm">${n.timeText}</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--ink-secondary); margin:5px 0 0;">${n.message}</p>
+          <div class="notif-drawer-btns">
+            <button type="button" class="act-accept" onclick="window.acceptNotifItem(event, '${n.col}', '${n.docId}')">Accept</button>
+            <button type="button" class="act-delete" onclick="window.deleteNotifItem(event, '${n.col}', '${n.docId}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("load-date-notifs-btn").addEventListener("click", () => {
+      selectedNotifDate = document.getElementById("notif-date-picker").value;
+      renderDateNotifs();
+    });
+
+    document.getElementById("load-today-notifs-btn").addEventListener("click", () => {
+      const t = toDateKey(new Date());
+      document.getElementById("notif-date-picker").value = t;
+      selectedNotifDate = t;
+      renderDateNotifs();
+    });
+
+    function renderCategoryOptions() {
+      const sel = document.getElementById("prod-cat-select");
+      const prev = sel.value;
+      sel.innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (prev && categoriesList.includes(prev)) sel.value = prev;
+
+      document.getElementById("categories-chips-box").innerHTML = categoriesList.map(c => `
+        <span class="cat-tag">
+          ${c}
+          <button type="button" onclick="window.removeCategory('${c.replaceAll("'", "\\'")}')">&times;</button>
+        </span>
+      `).join("");
+    }
+
+    document.getElementById("category-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const statusEl = document.getElementById("add-prod-status");
-      const editId = document.getElementById("edit-prod-id").value;
-      const priceVal = Number(document.getElementById("prod-price").value);
-      const compareVal = Number(document.getElementById("prod-compare").value) || 0;
-      const stockVal = Math.max(0, Number(document.getElementById("prod-stock").value) || 0);
+      const slug = document.getElementById("cat-name-input").value.trim().toLowerCase().replace(/\s+/g, "-");
+      if (!slug) return;
+      const nextList = Array.from(new Set([...categoriesList, slug]));
+      await setDoc(doc(db, "settings", "categories"), { list: nextList }, { merge: true });
+      e.target.reset();
+      document.getElementById("cat-form-msg").textContent = `Category "${slug}" added.`;
+    });
+
+    window.removeCategory = async (slug) => {
+      if (!confirm(`Delete category "${slug}"?`)) return;
+      const nextList = categoriesList.filter(c => c !== slug);
+      await setDoc(doc(db, "settings", "categories"), { list: nextList }, { merge: true });
+    };
+
+    function updateThumbs() {
+      const l1 = document.getElementById("prod-link-1").value.trim();
+      const l2 = document.getElementById("prod-link-2").value.trim();
+      const imgs = [uploadedDeviceImg, l1, l2].filter(Boolean);
+      document.getElementById("prod-img-thumbs").innerHTML = imgs
+        .map(src => `<img src="${src.replaceAll('"', "&quot;")}" alt="Thumb" />`)
+        .join("");
+    }
+
+    document.getElementById("prod-device-file").addEventListener("change", async (e) => {
+      const msgEl = document.getElementById("prod-form-msg");
+      const file = e.target.files?.[0];
+      if (!file) {
+        uploadedDeviceImg = "";
+        updateThumbs();
+        return;
+      }
+      try {
+        msgEl.textContent = "Compressing image...";
+        uploadedDeviceImg = await compressImageFile(file);
+        updateThumbs();
+        msgEl.textContent = "Image ready.";
+      } catch {
+        uploadedDeviceImg = "";
+        msgEl.textContent = "Could not process image file.";
+      }
+    });
+
+    document.getElementById("prod-link-1").addEventListener("input", updateThumbs);
+    document.getElementById("prod-link-2").addEventListener("input", updateThumbs);
+
+    function resetProdEditor() {
+      document.getElementById("prod-edit-id").value = "";
+      uploadedDeviceImg = "";
+      document.getElementById("product-form").reset();
+      document.getElementById("prod-img-thumbs").innerHTML = "";
+      document.getElementById("prod-section-title").textContent = "Add / Edit Product";
+      document.getElementById("prod-submit-btn").textContent = "Save Product";
+      document.getElementById("cancel-prod-edit").classList.add("hidden");
+    }
+
+    document.getElementById("cancel-prod-edit").onclick = resetProdEditor;
+
+    function getAllProducts() {
+      const map = new Map();
+      STARTER_ITEMS.forEach(p => {
+        if (!hiddenStarters.has(p.id)) map.set(p.id, { ...p, isStarter: true });
+      });
+      dbProducts.forEach(p => map.set(p.id, { ...p, isStarter: false }));
+      return Array.from(map.values());
+    }
+
+    window.editStoreProduct = (id) => {
+      const p = getAllProducts().find(x => x.id === id);
+      if (!p) return;
+
+      const panel = document.getElementById("prod-panel");
+      const enableBtn = document.querySelector('[data-enable-target="prod-panel"]');
+      panel.classList.remove("hidden");
+      if (enableBtn) {
+        enableBtn.classList.add("is-enabled");
+        enableBtn.textContent = "Enabled";
+      }
+
+      if (!categoriesList.includes(p.category) && p.category) {
+        categoriesList = [...categoriesList, p.category];
+        renderCategoryOptions();
+      }
+
+      const gallery = Array.isArray(p.images) && p.images.length ? p.images : [p.image].filter(Boolean);
+      uploadedDeviceImg = (typeof p.image === "string" && p.image.startsWith("data:image/")) ? p.image : "";
+
+      document.getElementById("prod-edit-id").value = p.id;
+      document.getElementById("prod-name-input").value = p.name || "";
+      document.getElementById("prod-cat-select").value = p.category || "lifestyle";
+      document.getElementById("prod-price-input").value = p.price || "";
+      document.getElementById("prod-compare-input").value = p.compareAtPrice || "";
+      document.getElementById("prod-stock-input").value = p.stock ?? 0;
+
+      const urls = gallery.filter(u => typeof u === "string" && !u.startsWith("data:image/"));
+      document.getElementById("prod-link-1").value = urls[0] || "";
+      document.getElementById("prod-link-2").value = urls[1] || "";
+      updateThumbs();
+
+      document.getElementById("prod-desc-input").value = p.description || "";
+      document.getElementById("prod-section-title").textContent = `Edit Product: ${p.name}`;
+      document.getElementById("prod-submit-btn").textContent = "Update Product";
+      document.getElementById("cancel-prod-edit").classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.getElementById("product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("prod-form-msg");
+      const submitBtn = document.getElementById("prod-submit-btn");
+
+      const name = document.getElementById("prod-name-input").value.trim();
+      const category = document.getElementById("prod-cat-select").value;
+      const price = Number(document.getElementById("prod-price-input").value);
+      const compare = Number(document.getElementById("prod-compare-input").value) || 0;
+      const stock = Math.max(0, Number(document.getElementById("prod-stock-input").value) || 0);
+      const l1 = document.getElementById("prod-link-1").value.trim();
+      const l2 = document.getElementById("prod-link-2").value.trim();
+      const desc = document.getElementById("prod-desc-input").value.trim();
+      const editId = document.getElementById("prod-edit-id").value;
+
+      const images = Array.from(new Set([uploadedDeviceImg, l1, l2].filter(Boolean)));
+
+      if (!name || !price || !desc) {
+        msgEl.textContent = "Name, Price, and Description are required.";
+        return;
+      }
+
+      if (!images.length) {
+        msgEl.textContent = "Upload an image from device or provide an image link.";
+        return;
+      }
 
       const payload = {
-        name: document.getElementById("prod-name").value.trim(),
-        category: document.getElementById("prod-cat").value,
-        price: priceVal,
-        compareAtPrice: compareVal > priceVal ? compareVal : 0,
-        stock: stockVal,
-        image: document.getElementById("prod-img").value.trim(),
-        description: document.getElementById("prod-desc").value.trim()
+        name,
+        category,
+        price,
+        compareAtPrice: compare > price ? compare : 0,
+        stock,
+        image: images[0],
+        images,
+        description: desc
       };
 
       try {
-        if (editId) {
+        submitBtn.disabled = true;
+        msgEl.textContent = "Saving product...";
+        const isStarter = STARTER_ITEMS.some(sp => sp.id === editId);
+        if (editId && !isStarter) {
           await updateDoc(doc(db, "products", editId), payload);
-          statusEl.textContent = "Product updated live!";
+          msgEl.textContent = "Product updated.";
         } else {
           await addDoc(collection(db, "products"), {
             ...payload,
@@ -341,214 +1312,165 @@
             reviews: [],
             createdAt: serverTimestamp()
           });
-          statusEl.textContent = "Product published live!";
+          msgEl.textContent = "Product saved.";
         }
-        resetProductForm();
+        resetProdEditor();
       } catch (err) {
         console.error(err);
-        statusEl.textContent = "Could not save product.";
+        msgEl.textContent = `Save failed: ${err.code || err.message || "Error"}`;
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
-    document.getElementById("about-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await setDoc(doc(db, "settings", "about"), {
-          title: document.getElementById("about-title-input").value.trim(),
-          body: document.getElementById("about-body-input").value.trim(),
-          updatedAt: serverTimestamp()
-        });
-        document.getElementById("about-status").textContent = "About Ahabib updated on storefront!";
-      } catch (err) {
-        document.getElementById("about-status").textContent = "Could not update About Ahabib.";
-      }
-    });
-
-    document.getElementById("add-notif-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await addDoc(collection(db, "notifications"), {
-          title: document.getElementById("notif-title").value.trim(),
-          message: document.getElementById("notif-msg").value.trim(),
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        document.getElementById("notif-status").textContent = "Notification sent!";
-      } catch (err) {
-        document.getElementById("notif-status").textContent = "Failed to send notification.";
-      }
-    });
-
-    window.acceptOrder = async (orderId) => {
-      await updateDoc(doc(db, "orders", orderId), {
-        status: "Accepted",
-        acceptedByAdmin: true
-      });
-    };
-
-    window.updateOrderStatus = async (orderId, newStatus) => {
-      await updateDoc(doc(db, "orders", orderId), {
-        status: newStatus,
-        acceptedByAdmin: newStatus !== "Awaiting Payment Confirmation"
-      });
-    };
-
-    window.deleteOrder = async (orderId) => {
-      if (confirm("Delete this order?")) {
-        await deleteDoc(doc(db, "orders", orderId));
+    window.deleteStoreProduct = async (id) => {
+      if (!confirm("Delete this product?")) return;
+      if (STARTER_ITEMS.some(sp => sp.id === id)) {
+        hiddenStarters.add(id);
+        await setDoc(doc(db, "settings", "hidden_starters"), { ids: Array.from(hiddenStarters) });
+        renderAllProducts();
+      } else {
+        await deleteDoc(doc(db, "products", id));
       }
     };
 
-    window.deleteProduct = async (prodId) => {
-      if (confirm("Delete this product permanently?")) {
-        await deleteDoc(doc(db, "products", prodId));
+    function renderAllProducts() {
+      const items = getAllProducts();
+      const container = document.getElementById("all-prods-container");
+      if (!items.length) {
+        container.innerHTML = "<p class='muted-text'>No products found.</p>";
+        return;
       }
-    };
-
-    function updateOrderAnalytics(ordersDocs) {
-      const now = new Date();
-      const sameDay = (d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-      const sameMonth = (d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-
-      let todayTotal = 0;
-      let todayPending = 0;
-      let todayDelivered = 0;
-      let monthTotal = 0;
-      let monthDelivered = 0;
-
-      ordersDocs.forEach(docSnap => {
-        const o = docSnap.data();
-        const dt = o.createdAt?.toDate ? o.createdAt.toDate() : now;
-        const st = o.status || "Awaiting Payment Confirmation";
-        const isDelivered = st === "Delivered";
-        const isPending = !isDelivered && st !== "Accepted" && st !== "Out for Delivery";
-
-        if (sameMonth(dt)) {
-          monthTotal += 1;
-          if (isDelivered) monthDelivered += 1;
-        }
-        if (sameDay(dt)) {
-          todayTotal += 1;
-          if (isPending) todayPending += 1;
-          if (isDelivered) todayDelivered += 1;
-        }
-      });
-
-      document.getElementById("stat-today-total").textContent = todayTotal;
-      document.getElementById("stat-today-pending").textContent = todayPending;
-      document.getElementById("stat-today-delivered").textContent = todayDelivered;
-      document.getElementById("stat-month-total").textContent = monthTotal;
-      document.getElementById("stat-month-delivered").textContent = monthDelivered;
-    }
-
-    function startAdminStreams() {
-      unsubAlerts = onSnapshot(query(collection(db, "admin_alerts"), orderBy("createdAt", "desc")), (snap) => {
-        const el = document.getElementById("admin-alerts-list");
-        if (snap.empty) {
-          el.innerHTML = "<p class='muted-text'>No order payment alerts right now.</p>";
-          return;
-        }
-        el.innerHTML = snap.docs.slice(0, 12).map(d => {
-          const a = d.data();
-          return `<div class="alert-pill"><strong>${a.title || "Order Alert"}</strong><br/><span>${a.message || ""}</span></div>`;
-        }).join("");
-      });
-
-      unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
-        updateOrderAnalytics(snap.docs);
-        const container = document.getElementById("orders-list");
-        if (snap.empty) {
-          container.innerHTML = "<p class='muted-text'>No orders yet.</p>";
-          return;
-        }
-        const statuses = ["Awaiting Payment Confirmation", "Accepted", "Out for Delivery", "Delivered"];
-        container.innerHTML = snap.docs.map(d => {
-          const o = d.data();
-          const code = o.orderId || o.trackingCode || d.id;
-          const items = Array.isArray(o.items) ? o.items : [];
-
-          return `
-            <div style="border-bottom:1px solid #eee; padding:14px 0;">
-              <div class="row-between">
-                <div>
-                  <strong>${o.customerName || "Guest"}</strong> (${o.customerPhone || ""})
-                  <span class="badge">${code}</span>
-                  <span class="badge">${o.channel || "Order"}</span>
-                </div>
-                <span class="badge">${o.status || "Awaiting Payment Confirmation"}</span>
-              </div>
-
-              <p style="font-size:0.84rem; margin-top:6px;">
-                <strong>Total:</strong> ৳${Number(o.totalAmount || 0).toLocaleString()} • <strong>Delivery (${o.deliveryZone || "Dhaka"}):</strong> ৳${Number(o.deliveryCharge || 0)}
-              </p>
-              <p style="font-size:0.82rem; color:#222;">
-                <strong>Payment:</strong> ${o.paymentMethod || ""} • <strong>From:</strong> ${o.senderNumber || ""} • <strong>TrxID:</strong> ${o.trxId || ""}
-              </p>
-              <p style="font-size:0.8rem; color:#666;"><strong>Address:</strong> ${o.address || ""}</p>
-
-              <div class="order-item-cards">
-                ${items.map(item => `
-                  <div class="order-item-card">
-                    ${item.image ? `<img src="${item.image}" alt="${item.name || ""}" />` : ""}
-                    <div>
-                      <strong>${item.name || "Item"}</strong><br/>
-                      <small>Category: ${item.category || "general"}</small><br/>
-                      <small>${item.size ? `Size: ${item.size} • ` : ""}Qty: ${item.qty} • ৳${Number(item.price || 0).toLocaleString()}</small>
-                      ${item.description ? `<p style="font-size:0.72rem; color:#5C6863; margin-top:2px;">${item.description}</p>` : ""}
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-
-              <div class="row-between" style="margin-top:10px;">
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  ${!o.acceptedByAdmin ? `<button class="accept-btn" onclick="window.acceptOrder('${d.id}')">✓ Accept Order</button>` : ""}
-                  <select class="status-select" onchange="window.updateOrderStatus('${d.id}', this.value)">
-                    ${statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
-                  </select>
-                </div>
-                <button class="danger-btn" onclick="window.deleteOrder('${d.id}')">Delete</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      });
-
-      unsubMessages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "desc")), (snap) => {
-        const container = document.getElementById("messages-list");
-        if (snap.empty) {
-          container.innerHTML = "<p class='muted-text'>No messages yet.</p>";
-          return;
-        }
-        container.innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          return `<div style="border-bottom:1px solid #eee; padding:10px 0;"><strong>${m.name || ""}</strong> (${m.phone || ""})<p style="font-size:0.84rem; margin-top:3px;">${m.message || ""}</p></div>`;
-        }).join("");
-      });
-
-      unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
-        currentProductsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const container = document.getElementById("admin-products-list");
-        if (!currentProductsCache.length) {
-          container.innerHTML = "<p class='muted-text'>No custom Firestore products added yet.</p>";
-          return;
-        }
-        container.innerHTML = currentProductsCache.map(p => `
-          <div class="row-between" style="border-bottom:1px solid #eee; padding:10px 0;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <img src="${p.image || ""}" class="prod-thumb" alt="" />
-              <div>
-                <strong>${p.name}</strong> <span class="badge">${p.category}</span><br/>
-                <small>৳${Number(p.price || 0).toLocaleString()} • Stock: <strong>${Number(p.stock ?? 0)}</strong> • ${Number(p.sold) || 0} sold</small>
-              </div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button class="edit-btn" onclick="window.startEditProduct('${p.id}')">Edit</button>
-              <button class="danger-btn" onclick="window.deleteProduct('${p.id}')">Delete</button>
+      container.innerHTML = items.map(p => `
+        <div class="prod-item-row">
+          <div class="cart-line-left">
+            <img src="${p.image || ""}" class="prod-item-thumb" alt="" />
+            <div>
+              <strong>${p.name}</strong> <span class="tag-gold">${p.category}</span><br/>
+              <small style="color:var(--ink-secondary);">৳${Number(p.price || 0).toLocaleString()} • Stock: <strong>${Number(p.stock ?? 0)}</strong></small>
             </div>
           </div>
-        `).join("");
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="act-edit" onclick="window.editStoreProduct('${p.id}')">Edit</button>
+            <button type="button" class="act-delete" onclick="window.deleteStoreProduct('${p.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadAbout() {
+      const snap = await getDoc(doc(db, "settings", "about"));
+      if (snap.exists()) {
+        document.getElementById("about-title-field").value = snap.data().title || "About Ahabib";
+        document.getElementById("about-body-field").value = snap.data().body || "";
+      }
+    }
+
+    document.getElementById("about-edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "settings", "about"), {
+        title: document.getElementById("about-title-field").value.trim(),
+        body: document.getElementById("about-body-field").value.trim(),
+        updatedAt: serverTimestamp()
       });
+      document.getElementById("about-form-msg").textContent = "About Ahabib updated.";
+    });
+
+    document.getElementById("notif-create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "notifications"), {
+        title: document.getElementById("notif-title-field").value.trim(),
+        message: document.getElementById("notif-msg-field").value.trim(),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      document.getElementById("notif-form-msg").textContent = "Notification published.";
+    });
+
+    function mergeNotifications(alertsSnap, notifsSnap) {
+      const out = [];
+      alertsSnap.docs.forEach(d => {
+        const a = d.data();
+        const dt = a.createdAt?.toDate ? a.createdAt.toDate() : new Date();
+        out.push({
+          id: `a-${d.id}`,
+          docId: d.id,
+          col: "admin_alerts",
+          title: a.title || "Order Alert",
+          message: a.message || "",
+          accepted: Boolean(a.accepted),
+          dateKey: toDateKey(dt),
+          timeText: shortDateTime(a.createdAt),
+          sec: a.createdAt?.seconds || 0
+        });
+      });
+      notifsSnap.docs.forEach(d => {
+        const n = d.data();
+        const dt = n.createdAt?.toDate ? n.createdAt.toDate() : new Date();
+        out.push({
+          id: `n-${d.id}`,
+          docId: d.id,
+          col: "notifications",
+          title: n.title || "Store Notification",
+          message: n.message || "",
+          accepted: Boolean(n.accepted),
+          dateKey: toDateKey(dt),
+          timeText: shortDateTime(n.createdAt),
+          sec: n.createdAt?.seconds || 0
+        });
+      });
+      out.sort((a, b) => b.sec - a.sec);
+      combinedNotifs = out;
+      renderDateNotifs();
+    }
+
+    function subscribeAll() {
+      let latestAlerts = { docs: [] };
+      let latestNotifs = { docs: [] };
+
+      unsubList.push(
+        onSnapshot(doc(db, "settings", "categories"), (snap) => {
+          categoriesList = (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length)
+            ? snap.data().list
+            : [...DEFAULT_CATS];
+          renderCategoryOptions();
+        })
+      );
+
+      unsubList.push(
+        onSnapshot(doc(db, "settings", "hidden_starters"), (snap) => {
+          hiddenStarters = new Set(snap.exists() && Array.isArray(snap.data().ids) ? snap.data().ids : []);
+          renderAllProducts();
+        })
+      );
+
+      unsubList.push(
+        onSnapshot(query(collection(db, "admin_alerts"), orderBy("createdAt", "desc")), (snap) => {
+          latestAlerts = snap;
+          mergeNotifications(latestAlerts, latestNotifs);
+        })
+      );
+
+      unsubList.push(
+        onSnapshot(query(collection(db, "notifications"), orderBy("createdAt", "desc")), (snap) => {
+          latestNotifs = snap;
+          mergeNotifications(latestAlerts, latestNotifs);
+        })
+      );
+
+      unsubList.push(
+        onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
+          ordersData = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+          refreshTargetsAndStats();
+        })
+      );
+
+      unsubList.push(
+        onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
+          dbProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllProducts();
+        })
+      );
     }
   </script>
 </body>
