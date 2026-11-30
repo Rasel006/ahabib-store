@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="page-title">Ahabib — Luxury Apparel & Lifestyle</title>
+  <title id="page-title">Ahabib — Luxury Apparel &amp; Lifestyle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
 
   <!-- Top Announcement & Notification Ticker -->
   <div class="top-ticker">
-    <span id="ticker-text">✨ Ahabib Editorial • Dhaka Delivery ৳60 • Outside Dhaka ৳100</span>
-    <button class="ticker-notif-btn" id="open-notif-btn" title="Notifications">
+    <span id="ticker-text">✨ Ahabib Editorial • Dhaka ৳60 • Outside Dhaka ৳100</span>
+    <button type="button" class="ticker-notif-btn lux-btn" id="open-notif-btn" title="Notifications">
       Alerts <span class="notif-dot hidden" id="notif-badge">0</span>
     </button>
   </div>
@@ -22,22 +22,22 @@
   <!-- Header -->
   <header class="navbar">
     <div class="nav-left">
-      <button class="menu-btn" id="open-left-menu" aria-label="Open menu">&#9776;</button>
+      <button type="button" class="menu-btn lux-btn" id="open-left-menu" aria-label="Open menu">&#9776;</button>
       <a href="#home" class="brand-logo" id="brand-name-header">Ahabib</a>
     </div>
 
     <nav class="nav-links">
+      <a href="#outfit-lookbook">Outfit Edit</a>
       <a href="#collections">Catalog</a>
       <a href="#track-order">Track Order</a>
-      <a href="#about-ahabib">About Ahabib</a>
-      <a href="#bespoke">Bespoke</a>
-      <a href="#contact">Footer</a>
+      <a href="#about-ahabib">About</a>
+      <a href="#contact">Contact</a>
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-pill" id="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">🌙</button>
-      <button class="icon-pill" id="nav-notif-btn" aria-label="Notifications">🔔</button>
-      <button class="bag-btn" id="open-bag-btn">
+      <button type="button" class="icon-pill lux-btn" id="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">🌙</button>
+      <button type="button" class="icon-pill lux-btn" id="nav-notif-btn" aria-label="Notifications">🔔</button>
+      <button type="button" class="bag-btn lux-btn" id="open-bag-btn">
         Bag (<span id="bag-count">0</span>)
       </button>
     </div>
@@ -51,87 +51,151 @@
           <span class="eyebrow-sm">Navigation</span>
           <h3 class="brand-logo-sm">Ahabib Atelier</h3>
         </div>
-        <button id="close-left-menu" class="close-btn">&times;</button>
+        <button type="button" id="close-left-menu" class="close-btn">&times;</button>
       </div>
 
       <div class="left-menu-list">
-        <button type="button" class="left-link left-btn close-left-trigger" id="drawer-theme-btn">🌓 Switch Dark / Light Mode</button>
-        <a href="#home" class="left-link close-left-trigger">🏠 Home & Slideshow</a>
-        <a href="#collections" class="left-link close-left-trigger">🛍️ All Categories & Products</a>
-        <a href="#track-order" class="left-link close-left-trigger">📦 Step-by-Step Order Track</a>
+        <button type="button" class="left-link left-btn close-left-trigger" id="drawer-theme-btn">🌓 Dark / Light Mode</button>
+        <a href="#home" class="left-link close-left-trigger">🏠 Home</a>
+        <a href="#outfit-lookbook" class="left-link close-left-trigger">👔 Men &amp; Women Outfits</a>
+        <a href="#collections" class="left-link close-left-trigger">🛍️ Catalog</a>
+        <a href="#track-order" class="left-link close-left-trigger">📦 Track Order</a>
         <a href="#about-ahabib" class="left-link close-left-trigger">✨ About Ahabib</a>
-        <a href="#bespoke" class="left-link close-left-trigger">✂️ Bespoke & Studio Chat</a>
+        <a href="#bespoke" class="left-link close-left-trigger">✂️ Concierge</a>
         <button type="button" class="left-link left-btn close-left-trigger" id="menu-open-notif">🔔 Notifications</button>
-        <a href="#contact" class="left-link close-left-trigger">📍 Contact & Footer</a>
+        <a href="#contact" class="left-link close-left-trigger">📍 Contact</a>
       </div>
 
       <div class="left-cat-box">
-        <p class="eyebrow-sm">All Categories</p>
+        <p class="eyebrow-sm">Categories</p>
         <div class="left-cat-chips" id="left-cat-chips"></div>
       </div>
     </div>
   </aside>
 
-  <!-- Hero Slideshow Section -->
+  <!-- Hero Slideshow Section with Men & Women Outfit Style Photography -->
   <section id="home" class="hero-slideshow">
     <div class="slides-track" id="slides-track">
-      <div class="slide active" style="--bg: linear-gradient(135deg, #071712 0%, #0A1F18 55%, #193f31 100%);">
+      <div class="slide active" style="--bg: linear-gradient(105deg, rgba(6, 20, 15, 0.92) 0%, rgba(10, 31, 24, 0.72) 55%, rgba(10, 31, 24, 0.35) 100%); --hero-img: url('https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080');">
         <div class="slide-inner">
-          <p class="eyebrow">01 / Signature Apparel, Men, Women & Baby</p>
+          <p class="eyebrow">01 / Men Tailored &amp; Formal Edit</p>
           <h1 id="hero-headline">Timeless Elegance</h1>
-          <p class="hero-sub">Shirts, Panjabis, T-shirts, long pants, women & baby wear, devices, tech accessories, and lifestyle essentials.</p>
+          <p class="hero-sub">Sharp blazers, crisp shirts, festive panjabis, and everyday essentials crafted with poise.</p>
           <div class="hero-actions">
-            <a href="#collections" class="btn-gold">Explore Catalog</a>
-            <a href="#track-order" class="btn-outline">Track Order</a>
+            <a href="#collections" class="btn-gold lux-btn">Shop Catalog</a>
+            <a href="#outfit-lookbook" class="btn-outline lux-btn">Outfit Lookbook</a>
           </div>
         </div>
       </div>
 
-      <div class="slide" style="--bg: linear-gradient(135deg, #10261e 0%, #0A1F18 60%, #241d09 100%);">
+      <div class="slide" style="--bg: linear-gradient(105deg, rgba(16, 38, 30, 0.92) 0%, rgba(10, 31, 24, 0.72) 55%, rgba(10, 31, 24, 0.35) 100%); --hero-img: url('https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg');">
         <div class="slide-inner">
-          <p class="eyebrow">02 / Lifestyle, Devices & Accessories</p>
-          <h2>Everyday Lifestyle & Tech Edit</h2>
-          <p class="hero-sub">Lifestyle essentials, devices, mobile & laptop accessories, leather bags, shoes, watches, and cosmetics.</p>
+          <p class="eyebrow">02 / Women Chic &amp; Editorial Style</p>
+          <h2>Refined Women Silhouettes</h2>
+          <p class="hero-sub">Modern tailoring, graceful drapes, and curated pieces designed for effortless sophistication.</p>
           <div class="hero-actions">
-            <button class="btn-gold slide-cat-btn" data-cat="lifestyle">Shop Lifestyle</button>
-            <button class="btn-outline slide-cat-btn" data-cat="device">Devices & Tech</button>
+            <button type="button" class="btn-gold lux-btn slide-cat-btn" data-cat="women">Shop Women</button>
+            <button type="button" class="btn-outline lux-btn slide-cat-btn" data-cat="lifestyle">Lifestyle Edit</button>
           </div>
         </div>
       </div>
 
-      <div class="slide" style="--bg: linear-gradient(135deg, #06140f 0%, #0f2c22 65%, #2b2209 100%);">
+      <div class="slide" style="--bg: linear-gradient(105deg, rgba(6, 20, 15, 0.92) 0%, rgba(15, 44, 34, 0.74) 55%, rgba(10, 31, 24, 0.38) 100%); --hero-img: url('https://images.splitshire.com/full/image_58bdf9.png');">
         <div class="slide-inner">
-          <p class="eyebrow">03 / Delivery Charge & Live Step Tracking</p>
-          <h2>Transparent Order Progress</h2>
-          <p class="hero-sub">Dhaka delivery ৳60 • Outside Dhaka ৳100 via bKash, Nagad, or Rocket. Follow every step from acceptance to delivery.</p>
+          <p class="eyebrow">03 / Evening Grace &amp; Fast Dispatch</p>
+          <h2>Effortless Order &amp; Tracking</h2>
+          <p class="hero-sub">Dhaka ৳60 • Outside Dhaka ৳100. Follow every stage live with your Order ID.</p>
           <div class="hero-actions">
-            <a href="#track-order" class="btn-gold">Open Step Tracker</a>
-            <a id="slide-wa-btn" target="_blank" class="btn-outline">WhatsApp Support</a>
+            <a href="#track-order" class="btn-gold lux-btn">Track Order</a>
+            <a id="slide-wa-btn" target="_blank" rel="noopener" class="btn-outline lux-btn">WhatsApp</a>
           </div>
         </div>
       </div>
     </div>
 
-    <button class="slide-arrow prev" id="prev-slide" aria-label="Previous slide">&#10094;</button>
-    <button class="slide-arrow next" id="next-slide" aria-label="Next slide">&#10095;</button>
+    <button type="button" class="slide-arrow prev" id="prev-slide" aria-label="Previous slide">&#10094;</button>
+    <button type="button" class="slide-arrow next" id="next-slide" aria-label="Next slide">&#10095;</button>
     <div class="slide-dots" id="slide-dots"></div>
+  </section>
+
+  <!-- Men & Women Dress Outfit Style Lookbook Section -->
+  <section id="outfit-lookbook" class="section lookbook-band reveal-on-scroll">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow-dark">Signature Styling</p>
+          <h2>Men &amp; Women Outfit Edit</h2>
+        </div>
+        <p class="muted-text">Editorial styling inspiration across formal wear, festive cuts, and modern silhouettes.</p>
+      </div>
+
+      <div class="lookbook-grid">
+        <article class="lookbook-card smart-card anim-card" style="--delay:0ms;">
+          <div class="lookbook-img-wrap">
+            <img src="https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080" alt="Men tailored navy blazer and crisp shirt outfit" loading="lazy" />
+            <span class="lookbook-tag">Men • Formal</span>
+          </div>
+          <div class="lookbook-body">
+            <h3>Tailored Blazer &amp; Crisp Shirt</h3>
+            <p>Structured shoulders and clean lines for formal meetings, dinners, and evenings.</p>
+            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="men-shirt">Browse Men Shirts</button>
+          </div>
+        </article>
+
+        <article class="lookbook-card smart-card anim-card" style="--delay:60ms;">
+          <div class="lookbook-img-wrap">
+            <img src="https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg" alt="Women modern tailored blazer and wide trouser outfit" loading="lazy" />
+            <span class="lookbook-tag">Women • Chic</span>
+          </div>
+          <div class="lookbook-body">
+            <h3>Modern Blazer &amp; Wide Tailoring</h3>
+            <p>Polished contemporary proportions pairing effortless drape with timeless structure.</p>
+            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="women">Browse Women Edit</button>
+          </div>
+        </article>
+
+        <article class="lookbook-card smart-card anim-card" style="--delay:120ms;">
+          <div class="lookbook-img-wrap">
+            <img src="https://img.magnific.com/free-photo/indian-man-traditional-attire-temple_23-2151996324.jpg?semt=ais_hybrid&w=740&q=80" alt="Men traditional festive attire and waistcoat styling" loading="lazy" />
+            <span class="lookbook-tag">Men • Festive</span>
+          </div>
+          <div class="lookbook-body">
+            <h3>Heritage Festive &amp; Ethnic Cut</h3>
+            <p>Warm tones and refined layering suited for celebrations, Jummah, and gatherings.</p>
+            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="panjabi">Browse Panjabi</button>
+          </div>
+        </article>
+
+        <article class="lookbook-card smart-card anim-card" style="--delay:180ms;">
+          <div class="lookbook-img-wrap">
+            <img src="https://images.splitshire.com/full/image_58bdf9.png" alt="Women emerald luxury evening styling" loading="lazy" />
+            <span class="lookbook-tag">Women • Evening</span>
+          </div>
+          <div class="lookbook-body">
+            <h3>Emerald Evening Statement</h3>
+            <p>Rich emerald accents and dramatic poise crafted for special occasions.</p>
+            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="women">Explore Collection</button>
+          </div>
+        </article>
+      </div>
+    </div>
   </section>
 
   <!-- Search & Category Showcase -->
   <section id="collections" class="section container reveal-on-scroll">
     <div class="section-header">
       <div>
-        <p class="eyebrow-dark">Complete Catalog</p>
-        <h2>All Dresses, Lifestyle & Products</h2>
+        <p class="eyebrow-dark">Curated Collection</p>
+        <h2>Explore Products</h2>
       </div>
       <div class="search-wrap">
         <input
           type="search"
           id="product-search"
-          placeholder="Search shirt, panjabi, pant, baby, device, watch..."
+          placeholder="Search products..."
           aria-label="Search products"
         />
-        <button id="clear-search-btn" class="clear-btn hidden" title="Clear search">&times;</button>
+        <button type="button" id="clear-search-btn" class="clear-btn hidden" title="Clear search">&times;</button>
       </div>
     </div>
 
@@ -142,38 +206,38 @@
       <select id="sort-select" class="sort-select" aria-label="Sort products">
         <option value="featured">Sort: Featured</option>
         <option value="discount">Biggest Discount</option>
-        <option value="sold">Most Sold</option>
-        <option value="stock">Highest Stock</option>
+        <option value="sold">Most Popular</option>
+        <option value="stock">In Stock First</option>
         <option value="price-low">Price: Low to High</option>
         <option value="price-high">Price: High to Low</option>
       </select>
     </div>
 
-    <div id="product-grid" class="product-grid"></div>
+    <div id="product-grid" class="product-grid compact-grid"></div>
   </section>
 
-  <!-- Step-by-Step Order Tracker Section -->
+  <!-- Centered Step-by-Step Order Tracker Section -->
   <section id="track-order" class="section tracker-band reveal-on-scroll">
     <div class="container">
-      <div class="tracker-card">
-        <div>
-          <p class="eyebrow-dark">Step-by-Step Progress</p>
+      <div class="tracker-card smart-card centered-order-box">
+        <div class="centered-order-head">
+          <p class="eyebrow-dark">Order Status</p>
           <h2>Track Your Order</h2>
-          <p class="muted-text">Enter your Order ID (e.g., AHB-123456) or phone number to view step-by-step order progress, Order ID, and item summary.</p>
+          <p class="muted-text">Enter Order ID (AHB-...) or mobile number to check live status.</p>
         </div>
-        <form id="track-order-form" class="tracker-form">
-          <input type="text" id="track-query" placeholder="Enter Order ID (AHB-...) or Phone (017...)" required />
-          <button type="submit" class="btn-gold">Track Order</button>
+        <form id="track-order-form" class="tracker-form centered-tracker-form">
+          <input type="text" id="track-query" placeholder="Order ID (AHB-...) or Phone" required />
+          <button type="submit" class="btn-gold lux-btn">Track</button>
         </form>
-        <div id="track-result" class="track-result hidden"></div>
+        <div id="track-result" class="track-result hidden anim-fade-up"></div>
       </div>
     </div>
   </section>
 
   <!-- About Ahabib Section (Admin Editable) -->
   <section id="about-ahabib" class="section container reveal-on-scroll">
-    <div class="about-card">
-      <p class="eyebrow-dark">Our Story & Promise</p>
+    <div class="about-card smart-card">
+      <p class="eyebrow-dark">Our Identity</p>
       <h2 id="about-title">About Ahabib</h2>
       <p id="about-body" class="about-paragraph">
         Ahabib is built as a long-term, trustworthy store for men's and women's wear, baby essentials, lifestyle products, devices, mobile and laptop accessories, leather goods, watches, and cosmetics—focused on real stock accuracy, fair pricing, and reliable service every day.
@@ -185,76 +249,77 @@
   <section id="bespoke" class="section emerald-band reveal-on-scroll">
     <div class="container bespoke-box">
       <div>
-        <p class="eyebrow">Atelier & Custom Orders</p>
-        <h2>Bespoke & Concierge</h2>
-        <p>Need dress sizing, baby or family sets, device/accessory availability, or custom requests? Send a direct email inquiry or chat on WhatsApp and Messenger.</p>
+        <p class="eyebrow">Direct Concierge</p>
+        <h2>Need Assistance?</h2>
+        <p>Ask about sizing, stock, or custom orders via email, WhatsApp, or Messenger.</p>
         <div class="direct-chat-row">
-          <a id="wa-direct-link" target="_blank" class="btn-gold">Chat on WhatsApp</a>
-          <a id="msg-direct-link" target="_blank" class="btn-outline">Messenger</a>
+          <a id="wa-direct-link" target="_blank" rel="noopener" class="btn-gold lux-btn">WhatsApp</a>
+          <a id="msg-direct-link" target="_blank" rel="noopener" class="btn-outline lux-btn">Messenger</a>
         </div>
       </div>
-      <form id="inquiry-form" class="card-form">
-        <h3>Send an Email Inquiry</h3>
+      <form id="inquiry-form" class="card-form smart-card">
+        <h3>Quick Inquiry</h3>
         <input type="text" id="inq-name" placeholder="Your Full Name" required />
         <input type="tel" id="inq-phone" placeholder="Phone / WhatsApp Number" required />
-        <textarea id="inq-message" rows="3" placeholder="Tell us the product name, size (for dress), or custom request..." required></textarea>
-        <button type="submit" class="btn-gold full-width">Send Email</button>
+        <textarea id="inq-message" rows="2" placeholder="Your message..." required></textarea>
+        <button type="submit" class="btn-gold lux-btn full-width">Send Inquiry</button>
         <p id="inq-status" class="status-text"></p>
       </form>
     </div>
   </section>
 
-  <!-- Updated Luxury Footer -->
+  <!-- Luxury Footer -->
   <footer id="contact" class="footer">
     <div class="container footer-grid">
       <div class="footer-col-main">
         <div class="brand-logo" id="brand-name-footer">Ahabib</div>
-        <p class="footer-note">Ahabib — enduring quality across dresses, men & baby wear, lifestyle items, devices, tech accessories, leather goods, watches, and cosmetics.</p>
+        <p class="footer-note">Refined essentials for everyday living.</p>
         <div class="footer-social-row">
-          <a id="footer-wa" target="_blank" class="footer-pill">WhatsApp</a>
-          <a id="footer-msg" target="_blank" class="footer-pill">Messenger</a>
+          <a id="footer-wa" target="_blank" rel="noopener" class="footer-pill">WhatsApp</a>
+          <a id="footer-msg" target="_blank" rel="noopener" class="footer-pill">Messenger</a>
         </div>
       </div>
 
       <div class="footer-col">
         <h4>Explore</h4>
-        <a href="#home">Slideshow</a>
-        <a href="#collections">All Categories</a>
-        <a href="#track-order">Step Order Track</a>
-        <a href="#about-ahabib">About Ahabib</a>
+        <a href="#home">Home</a>
+        <a href="#outfit-lookbook">Outfit Edit</a>
+        <a href="#collections">Catalog</a>
+        <a href="#track-order">Track Order</a>
+        <a href="#about-ahabib">About</a>
       </div>
 
       <div class="footer-col">
-        <h4>Popular Categories</h4>
+        <h4>Categories</h4>
         <div id="footer-dynamic-cats"></div>
       </div>
 
       <div class="footer-col">
-        <h4>Client Care & Staff</h4>
-        <button type="button" class="footer-link-btn" id="footer-theme-btn">Toggle Dark / Light Mode</button>
-        <button type="button" class="footer-link-btn" id="footer-open-notif">Notifications & Alerts</button>
+        <h4>Quick Actions</h4>
+        <button type="button" class="footer-link-btn" id="footer-theme-btn">Dark / Light Mode</button>
+        <button type="button" class="footer-link-btn" id="footer-open-notif">Notifications</button>
         <button type="button" class="footer-link-btn" id="footer-open-bag">Shopping Bag</button>
       </div>
     </div>
 
     <div class="container footer-bottom">
-      <span>&copy; <span id="year-now">2026</span> Ahabib. Built for lasting trust.</span>
+      <span>&copy; <span id="year-now">2026</span> Ahabib. All rights reserved.</span>
       <span>Dhaka ৳60 • Outside Dhaka ৳100</span>
     </div>
   </footer>
 
   <!-- Floating WhatsApp Button -->
-  <a id="floating-wa" target="_blank" class="floating-wa" aria-label="Chat on WhatsApp">WhatsApp</a>
+  <a id="floating-wa" target="_blank" rel="noopener" class="floating-wa lux-btn" aria-label="Chat on WhatsApp">WhatsApp</a>
 
   <!-- Notifications Modal -->
   <div id="notif-modal" class="modal-overlay hidden">
-    <div class="modal-card notif-card">
+    <div class="modal-card notif-card anim-modal">
       <div class="drawer-header">
         <div>
-          <span class="eyebrow-sm">Updates & Drops</span>
+          <span class="eyebrow-sm">Store Updates</span>
           <h3>Notifications</h3>
         </div>
-        <button id="close-notif-btn" class="close-btn">&times;</button>
+        <button type="button" id="close-notif-btn" class="close-btn">&times;</button>
       </div>
       <div id="notifications-list" class="notif-list"></div>
     </div>
@@ -262,15 +327,18 @@
 
   <!-- Product Detail, Zoom & Reviews Modal -->
   <div id="product-modal" class="modal-overlay hidden">
-    <div class="modal-card product-modal-card" id="product-modal-content"></div>
+    <div class="modal-card product-modal-card anim-modal" id="product-modal-content"></div>
   </div>
 
-  <!-- Slide-Over Shopping Bag & Guest Checkout Drawer -->
+  <!-- Slide-Over Shopping Bag & Order Cart Drawer -->
   <div id="bag-drawer" class="drawer-overlay hidden">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <h3>Your Shopping Bag</h3>
-        <button id="close-bag-btn" class="close-btn">&times;</button>
+        <div>
+          <span class="eyebrow-sm">Order Cart</span>
+          <h3>Your Bag</h3>
+        </div>
+        <button type="button" id="close-bag-btn" class="close-btn">&times;</button>
       </div>
 
       <div id="bag-items" class="bag-items"></div>
@@ -279,18 +347,18 @@
         <div class="delivery-zone-box">
           <label for="delivery-zone" class="zone-label">Delivery Area *</label>
           <select id="delivery-zone" class="size-select" style="margin-bottom:0;">
-            <option value="dhaka">Inside Dhaka (Delivery Charge: ৳60)</option>
-            <option value="outside">Outside Dhaka (Delivery Charge: ৳100)</option>
+            <option value="dhaka">Inside Dhaka (৳60)</option>
+            <option value="outside">Outside Dhaka (৳100)</option>
           </select>
         </div>
 
         <div class="price-breakdown">
           <div class="breakdown-row">
-            <span>Items Subtotal</span>
+            <span>Subtotal</span>
             <span id="bag-subtotal">৳0</span>
           </div>
           <div class="breakdown-row">
-            <span>Delivery Charge (<span id="zone-label-text">Dhaka</span>)</span>
+            <span>Delivery (<span id="zone-label-text">Dhaka</span>)</span>
             <span id="bag-delivery">৳60</span>
           </div>
           <div class="subtotal-row">
@@ -299,32 +367,31 @@
           </div>
         </div>
 
-        <!-- Payment Numbers Box -->
         <div class="payment-info-box">
-          <p class="eyebrow-sm" style="color:var(--emerald); margin-bottom:4px;">Delivery Charge Payment Numbers (Send Money)</p>
-          <div class="pay-num-line"><strong>bKash Send Money:</strong> <span id="pay-bkash-display">01700-000000</span></div>
-          <div class="pay-num-line"><strong>Nagad Send Money:</strong> <span id="pay-nagad-display">01800-000000</span></div>
-          <div class="pay-num-line"><strong>Rocket Send Money:</strong> <span id="pay-rocket-display">01900-000000</span></div>
-          <p class="pay-hint">Order is confirmed after you pay the delivery charge (<strong id="pay-charge-amount">৳60</strong>) and admin accepts your order.</p>
+          <p class="eyebrow-sm" style="color:var(--emerald); margin-bottom:4px;">Delivery Payment (Send Money)</p>
+          <div class="pay-num-line"><strong>bKash:</strong> <span id="pay-bkash-display">01307013788</span></div>
+          <div class="pay-num-line"><strong>Nagad:</strong> <span id="pay-nagad-display">01824218467</span></div>
+          <div class="pay-num-line"><strong>Rocket:</strong> <span id="pay-rocket-display">01824218467</span></div>
+          <p class="pay-hint">Pay delivery charge (<strong id="pay-charge-amount">৳60</strong>) to confirm order request.</p>
         </div>
 
         <form id="checkout-form" class="checkout-form">
-          <h4>Guest Delivery & Payment Details</h4>
+          <h4>Order Details</h4>
           <input type="text" id="cust-name" placeholder="Full Name *" required />
-          <input type="tel" id="cust-phone" placeholder="Mobile Number (e.g., 017...) *" required />
-          <textarea id="cust-address" rows="2" placeholder="Full Delivery Address (Area, City) *" required></textarea>
+          <input type="tel" id="cust-phone" placeholder="Mobile Number (017...) *" required />
+          <textarea id="cust-address" rows="2" placeholder="Delivery Address *" required></textarea>
 
           <select id="payment-method">
-            <option value="bKash Send Money">bKash Send Money (Delivery Charge Paid)</option>
-            <option value="Nagad Send Money">Nagad Send Money (Delivery Charge Paid)</option>
-            <option value="Rocket Send Money">Rocket Send Money (Delivery Charge Paid)</option>
+            <option value="bKash Send Money">bKash Send Money</option>
+            <option value="Nagad Send Money">Nagad Send Money</option>
+            <option value="Rocket Send Money">Rocket Send Money</option>
           </select>
 
-          <input type="tel" id="sender-number" placeholder="Your Sent-From Mobile Number *" required />
+          <input type="tel" id="sender-number" placeholder="Sent-From Number *" required />
           <input type="text" id="trx-id" placeholder="Transaction ID (TrxID) *" required />
 
-          <button type="submit" class="btn-gold full-width">Submit Order Request & Delivery Payment</button>
-          <button type="button" id="wa-order-btn" class="btn-emerald full-width">Order via WhatsApp (No Email Alert)</button>
+          <button type="submit" class="btn-gold lux-btn full-width">Confirm Order Request</button>
+          <button type="button" id="wa-order-btn" class="btn-emerald lux-btn full-width">Order via WhatsApp</button>
           <p id="order-status" class="status-text"></p>
           <div id="last-order-receipt" class="order-receipt hidden"></div>
         </form>
