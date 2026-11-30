@@ -84,7 +84,7 @@ const STARTER_PRODUCTS = [
     stock: 18,
     sold: 54,
     description: "Crisp cotton-blend tailored shirt with refined collar and clean cuffs.",
-    image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=80",
+    image: "https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080",
     reviews: [{ author: "Nabil H.", rating: 5, comment: "Sharp fit and comfortable fabric." }]
   },
   {
@@ -96,7 +96,7 @@ const STARTER_PRODUCTS = [
     stock: 12,
     sold: 78,
     description: "Classic panjabi with subtle tonal embroidery for festive and Friday wear.",
-    image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80",
+    image: "https://img.magnific.com/free-photo/indian-man-traditional-attire-temple_23-2151996324.jpg?semt=ais_hybrid&w=740&q=80",
     reviews: [{ author: "Rafiul K.", rating: 5, comment: "Great stitching and breathable weave." }]
   },
   {
@@ -144,7 +144,7 @@ const STARTER_PRODUCTS = [
     stock: 9,
     sold: 63,
     description: "Elegant women dress in rich emerald drape with delicate gold zari accents.",
-    image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80",
+    image: "https://images.splitshire.com/full/image_58bdf9.png",
     reviews: [{ author: "Nusrat J.", rating: 5, comment: "Stunning color and drape." }]
   },
   {
@@ -161,15 +161,15 @@ const STARTER_PRODUCTS = [
   },
   {
     id: "p8",
-    name: "Amber & Cedar Lifestyle Set",
-    category: "lifestyle",
-    price: 2650,
-    compareAtPrice: 3200,
+    name: "Tailored Women Chic Outfit",
+    category: "women",
+    price: 4450,
+    compareAtPrice: 5200,
     stock: 14,
-    sold: 41,
-    description: "Refined lifestyle home piece for warm ambiance and modern living spaces.",
-    image: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?w=800&q=80",
-    reviews: [{ author: "Mahira S.", rating: 5, comment: "Makes the room feel cozy." }]
+    sold: 71,
+    description: "Modern structured blazer and wide-leg trouser ensemble for refined styling.",
+    image: "https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg",
+    reviews: [{ author: "Mahira S.", rating: 5, comment: "Effortless cut and classy look." }]
   },
   {
     id: "p9",
@@ -224,14 +224,14 @@ const STARTER_PRODUCTS = [
 const DEFAULT_NOTIFICATIONS = [
   {
     id: "n1",
-    title: "Full Category Catalog & Dark Mode Live",
-    message: "Browse shirts, panjabis, t-shirts, long pants, underwear, women & baby wear, lifestyle, devices, and accessories.",
+    title: "Men & Women Outfit Edit Live",
+    message: "Explore tailored men and women outfits, compact cards, dark/light mode, and live order tracking.",
     time: "Today"
   },
   {
     id: "n2",
-    title: "Delivery Charge & Order Tracking",
-    message: "Dhaka ৳60 and Outside Dhaka ৳100 via bKash, Nagad, or Rocket. Track step-by-step with your Order ID.",
+    title: "Dhaka ৳60 • Outside Dhaka ৳100",
+    message: "Pay via bKash, Nagad, or Rocket and track every step with your Order ID.",
     time: "Notice"
   }
 ];
@@ -263,6 +263,30 @@ function escapeHtml(str = "") {
     .replaceAll('"', "&quot;");
 }
 
+window.copyOrderId = async (orderId, btnEl) => {
+  if (!orderId) return;
+  try {
+    await navigator.clipboard.writeText(orderId);
+  } catch (err) {
+    const tempInput = document.createElement("input");
+    tempInput.value = orderId;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempInput);
+  }
+
+  if (btnEl) {
+    const prevHtml = btnEl.innerHTML;
+    btnEl.innerHTML = "✓ Copied";
+    btnEl.classList.add("copied");
+    setTimeout(() => {
+      btnEl.innerHTML = prevHtml;
+      btnEl.classList.remove("copied");
+    }, 1500);
+  }
+};
+
 function selectCategoryAndScroll(cat, scroll = false) {
   activeCategory = cat || "all";
   renderAllCategories();
@@ -279,7 +303,7 @@ function renderAllCategories() {
   const leftDrawer = document.getElementById("left-drawer");
 
   if (barEl) {
-    const allBtn = `<button type="button" class="filter-btn ${activeCategory === "all" ? "active" : ""}" data-filter="all">All Products</button>`;
+    const allBtn = `<button type="button" class="filter-btn ${activeCategory === "all" ? "active" : ""}" data-filter="all">All</button>`;
     const catBtns = storeCategories.map(cat =>
       `<button type="button" class="filter-btn ${activeCategory === cat ? "active" : ""}" data-filter="${escapeHtml(cat)}">${escapeHtml(formatCategoryLabel(cat))}</button>`
     ).join("");
@@ -306,7 +330,7 @@ function renderAllCategories() {
   }
 
   if (footerCatsEl) {
-    const popularSlice = storeCategories.slice(0, 8);
+    const popularSlice = storeCategories.slice(0, 6);
     footerCatsEl.innerHTML = popularSlice.map(cat =>
       `<a href="#collections" class="footer-cat-link" data-cat="${escapeHtml(cat)}">${escapeHtml(formatCategoryLabel(cat))}</a>`
     ).join("");
@@ -404,7 +428,7 @@ function initSlideshow() {
   const total = track.children.length;
 
   dotsWrap.innerHTML = Array.from({ length: total }, (_, i) =>
-    `<button class="slide-dot ${i === 0 ? "active" : ""}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`
+    `<button type="button" class="slide-dot ${i === 0 ? "active" : ""}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`
   ).join("");
 
   function goToSlide(idx) {
@@ -426,10 +450,13 @@ function initScrollAnimations() {
   const observer = new IntersectionObserver(
     entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
       });
     },
-    { threshold: 0.08 }
+    { threshold: 0.06 }
   );
   document.querySelectorAll(".reveal-on-scroll").forEach(el => observer.observe(el));
 }
@@ -525,10 +552,12 @@ function renderNotifications() {
   if (!listEl) return;
 
   listEl.innerHTML = notifications.map(n => `
-    <div class="notif-item">
-      <strong>${escapeHtml(n.title)}</strong>
+    <div class="notif-item anim-fade-up">
+      <div class="notif-top">
+        <strong>${escapeHtml(n.title)}</strong>
+        <span class="notif-time">${escapeHtml(n.time)}</span>
+      </div>
       <p>${escapeHtml(n.message)}</p>
-      <span class="notif-time">${escapeHtml(n.time)}</span>
     </div>
   `).join("");
 }
@@ -553,8 +582,7 @@ function renderProducts() {
     const term = searchTerm.trim().toLowerCase();
     list = list.filter(p =>
       (p.name || "").toLowerCase().includes(term) ||
-      (p.category || "").toLowerCase().includes(term) ||
-      (p.description || "").toLowerCase().includes(term)
+      (p.category || "").toLowerCase().includes(term)
     );
   }
 
@@ -570,12 +598,12 @@ function renderProducts() {
     list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   }
 
-  countLabel.textContent = `Showing ${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
+  countLabel.textContent = `${list.length} ${list.length === 1 ? "item" : "items"}`;
 
   if (!list.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1; background:var(--white); padding:28px; border-radius:10px; text-align:center; border:1px solid var(--border);">
-      <p style="font-weight:600; color:var(--text-dark);">No matching product found.</p>
-      <button class="btn-gold" style="margin-top:10px;" id="reset-filter-btn">Show All Products</button>
+    grid.innerHTML = `<div class="empty-state-box">
+      <p>No items match your filter.</p>
+      <button type="button" class="btn-gold lux-btn" id="reset-filter-btn">Reset Filter</button>
     </div>`;
     const resetBtn = document.getElementById("reset-filter-btn");
     if (resetBtn) {
@@ -589,45 +617,27 @@ function renderProducts() {
     return;
   }
 
-  grid.innerHTML = list.map(p => {
+  grid.innerHTML = list.map((p, idx) => {
     const discount = getDiscountPercent(p);
-    const soldCount = Number(p.sold) || 0;
     const stockCount = Math.max(0, Number(p.stock ?? 0));
     const isOut = stockCount <= 0;
-    const { avg, count } = getAverageRating(p);
     const showSize = isDressCategory(p.category);
-    const safeImg = p.image || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80";
+    const safeImg = p.image || "https://images.splitshire.com/full/image_58bdf9.png";
+    const delayMs = Math.min(idx * 45, 360);
 
     return `
-      <article class="product-card">
-        <div class="img-stage" onclick="window.openProductModal('${p.id}')">
+      <article class="product-card smart-product-card anim-card" style="--delay:${delayMs}ms;">
+        <div class="img-stage compact-stage" onclick="window.openProductModal('${p.id}')">
           <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" loading="lazy" />
-          ${discount > 0 ? `<span class="discount-badge">-${discount}% OFF</span>` : ""}
-          ${isOut ? `<span class="stock-out-badge">Stock Out</span>` : ""}
-          <span class="zoom-pill">🔍 Zoom</span>
+          ${discount > 0 ? `<span class="discount-badge">-${discount}%</span>` : ""}
+          ${isOut ? `<span class="stock-out-badge">Sold Out</span>` : ""}
         </div>
 
-        <div class="product-info">
-          <div>
-            <div class="top-meta">
-              <span class="product-cat">${escapeHtml(p.category || "lifestyle")}</span>
-              <span class="sold-tag">${soldCount} sold</span>
-            </div>
-
-            <h3 class="product-title" onclick="window.openProductModal('${p.id}')">${escapeHtml(p.name)}</h3>
-            <div class="stock-line ${isOut ? "out" : ""}">
-              ${isOut ? "Not Available — Stock Out (0)" : `Stock Available: ${stockCount}`}
-            </div>
-            <p class="product-desc">${escapeHtml(p.description || "Refined luxury craftsmanship by Ahabib.")}</p>
-
-            <div class="rating-row">
-              <span class="stars">★ ${avg}</span>
-              <button type="button" class="review-link-btn" onclick="window.openProductModal('${p.id}')">
-                ${count} ${count === 1 ? "review" : "reviews"}
-              </button>
-            </div>
-
-            <div class="price-line">
+        <div class="product-info compact-info">
+          <div class="compact-top">
+            <span class="product-cat">${escapeHtml(formatCategoryLabel(p.category || "lifestyle"))}</span>
+            <h3 class="product-title compact-title" onclick="window.openProductModal('${p.id}')">${escapeHtml(p.name)}</h3>
+            <div class="price-line compact-price">
               <span class="product-price">${STORE_CONFIG.currency}${Number(p.price || 0).toLocaleString()}</span>
               ${Number(p.compareAtPrice) > Number(p.price)
                 ? `<span class="old-price">${STORE_CONFIG.currency}${Number(p.compareAtPrice).toLocaleString()}</span>`
@@ -635,20 +645,21 @@ function renderProducts() {
             </div>
           </div>
 
-          <div>
+          <div class="compact-bottom">
             ${showSize ? `
-              <select id="size-${p.id}" class="size-select" ${isOut ? "disabled" : ""}>
-                <option value="S">Size: S</option>
-                <option value="M" selected>Size: M</option>
-                <option value="L">Size: L</option>
-                <option value="XL">Size: XL</option>
+              <select id="size-${p.id}" class="size-select compact-size" aria-label="Select size" ${isOut ? "disabled" : ""}>
+                <option value="S">S</option>
+                <option value="M" selected>M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
               </select>
             ` : ""}
-            <div class="card-cta-row">
-              <button type="button" class="btn-gold" onclick="window.addToBag('${p.id}')" ${isOut ? "disabled" : ""}>
-                ${isOut ? "Stock Out" : "Add to Bag"}
+
+            <div class="card-cta-row compact-cta">
+              <button type="button" class="btn-gold lux-btn btn-sm" onclick="window.addToBag('${p.id}')" ${isOut ? "disabled" : ""}>
+                ${isOut ? "Sold Out" : "Add"}
               </button>
-              <button type="button" class="btn-ghost-sm" onclick="window.openProductModal('${p.id}')">View</button>
+              <button type="button" class="btn-ghost-sm lux-btn" onclick="window.openProductModal('${p.id}')">More</button>
             </div>
           </div>
         </div>
@@ -667,14 +678,14 @@ window.openProductModal = (id) => {
   const { avg, count } = getAverageRating(p);
   const reviews = Array.isArray(p.reviews) ? p.reviews : [];
   const showSize = isDressCategory(p.category);
-  const safeImg = p.image || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80";
+  const safeImg = p.image || "https://images.splitshire.com/full/image_58bdf9.png";
 
   const modalCard = document.getElementById("product-modal-content");
   modalCard.innerHTML = `
     <div class="drawer-header">
       <div>
-        <span class="eyebrow-sm">${escapeHtml(p.category || "Ahabib")} • Stock: ${stockCount} • ${Number(p.sold) || 0} sold</span>
-        <h3 style="font-size:1.65rem; color:var(--text-dark);">${escapeHtml(p.name)}</h3>
+        <span class="eyebrow-sm">${escapeHtml(formatCategoryLabel(p.category || "Ahabib"))} • ${isOut ? "Sold Out" : `${stockCount} in stock`} • ★ ${avg}</span>
+        <h3 style="font-size:1.5rem; color:var(--text-dark);">${escapeHtml(p.name)}</h3>
       </div>
       <button type="button" class="close-btn" id="close-prod-modal">&times;</button>
     </div>
@@ -684,26 +695,20 @@ window.openProductModal = (id) => {
         <div class="zoom-box">
           <img id="modal-zoom-img" src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" />
         </div>
-        <p style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">
-          Tap image to zoom in/out
-        </p>
+        <p style="font-size:0.74rem; color:var(--text-muted); margin-top:6px;">Tap image to zoom</p>
       </div>
 
       <div>
         <div class="price-line">
-          <strong style="font-size:1.3rem; color:var(--text-dark);">${STORE_CONFIG.currency}${Number(p.price || 0).toLocaleString()}</strong>
+          <strong style="font-size:1.25rem; color:var(--text-dark);">${STORE_CONFIG.currency}${Number(p.price || 0).toLocaleString()}</strong>
           ${Number(p.compareAtPrice) > Number(p.price)
             ? `<span class="old-price">${STORE_CONFIG.currency}${Number(p.compareAtPrice).toLocaleString()}</span>`
             : ""}
           ${discount > 0 ? `<span class="discount-badge" style="position:static;">-${discount}%</span>` : ""}
         </div>
 
-        <div class="stock-line ${isOut ? "out" : ""}">
-          ${isOut ? "Not Available — Stock Out (0)" : `Stock Available: ${stockCount} units`}
-        </div>
-
-        <p style="font-size:0.85rem; color:var(--text-dark); margin-bottom:12px;">
-          ${escapeHtml(p.description || "Crafted with luxury finishing and careful quality checks.")}
+        <p style="font-size:0.86rem; color:var(--text-dark); margin:10px 0 12px; line-height:1.55;">
+          ${escapeHtml(p.description || "Crafted with care by Ahabib.")}
         </p>
 
         ${showSize ? `
@@ -715,20 +720,20 @@ window.openProductModal = (id) => {
           </select>
         ` : ""}
 
-        <button type="button" class="btn-gold full-width" id="modal-add-bag-btn" ${isOut ? "disabled" : ""}>
-          ${isOut ? "Not Available (Stock Out)" : "Add to Shopping Bag"}
+        <button type="button" class="btn-gold lux-btn full-width" id="modal-add-bag-btn" ${isOut ? "disabled" : ""}>
+          ${isOut ? "Sold Out" : "Add to Bag"}
         </button>
 
         <div class="reviews-box">
           <div class="rating-row">
-            <strong>Customer Reviews (★ ${avg} • ${count})</strong>
+            <strong>Reviews (${count})</strong>
           </div>
 
           <div id="modal-reviews-list">
             ${reviews.length
               ? reviews.map(r => `
                   <div class="review-entry">
-                    <strong>${escapeHtml(r.author || "Verified Buyer")}</strong> — <span class="stars">${"★".repeat(Number(r.rating) || 5)}</span>
+                    <strong>${escapeHtml(r.author || "Buyer")}</strong> — <span class="stars">${"★".repeat(Number(r.rating) || 5)}</span>
                     <p style="margin-top:2px;">${escapeHtml(r.comment || "")}</p>
                   </div>
                 `).join("")
@@ -742,8 +747,8 @@ window.openProductModal = (id) => {
               <option value="4">4 Stars</option>
               <option value="3">3 Stars</option>
             </select>
-            <input type="text" id="rev-comment" placeholder="Write your review..." required />
-            <button type="submit" class="btn-emerald full-width">Submit Review</button>
+            <input type="text" id="rev-comment" placeholder="Short review..." required />
+            <button type="submit" class="btn-emerald lux-btn full-width">Post Review</button>
             <p id="rev-status" class="status-text"></p>
           </form>
         </div>
@@ -780,7 +785,7 @@ window.openProductModal = (id) => {
     }
 
     p.reviews = [...reviews, newReview];
-    revStatus.textContent = "Review submitted!";
+    revStatus.textContent = "Review added!";
     document.getElementById("modal-reviews-list").innerHTML = p.reviews.map(r => `
       <div class="review-entry">
         <strong>${escapeHtml(r.author)}</strong> — <span class="stars">${"★".repeat(Number(r.rating) || 5)}</span>
@@ -795,7 +800,7 @@ window.openProductModal = (id) => {
 function addItemToBag(product, size) {
   const maxStock = Math.max(0, Number(product.stock ?? 0));
   if (maxStock <= 0) {
-    alert(`${product.name} is currently Stock Out.`);
+    alert(`${product.name} is currently sold out.`);
     return;
   }
 
@@ -803,7 +808,7 @@ function addItemToBag(product, size) {
   const currentQty = existing ? existing.qty : 0;
 
   if (currentQty + 1 > maxStock) {
-    alert(`Only ${maxStock} in stock for ${product.name}.`);
+    alert(`Only ${maxStock} available.`);
     return;
   }
 
@@ -841,7 +846,7 @@ window.updateQty = (index, delta) => {
   const maxStock = Math.max(0, Number(product?.stock ?? 99));
 
   if (delta > 0 && item.qty + 1 > maxStock) {
-    alert(`Maximum available stock is ${maxStock}.`);
+    alert(`Maximum stock is ${maxStock}.`);
     return;
   }
 
@@ -867,23 +872,23 @@ function saveAndRenderBag() {
 
   const container = document.getElementById("bag-items");
   if (!bag.length) {
-    container.innerHTML = `<p style="color:var(--text-muted); padding:12px 0;">Your bag is currently empty.</p>`;
+    container.innerHTML = `<p class="empty-bag-msg">Your bag is empty.</p>`;
     return;
   }
 
   container.innerHTML = bag.map((item, idx) => `
-    <div class="bag-item">
-      <div style="display:flex; align-items:center; gap:9px;">
+    <div class="bag-item anim-fade-up">
+      <div class="bag-item-left">
         ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="bag-thumb" />` : ""}
-        <div>
-          <strong>${escapeHtml(item.name)}</strong><br/>
-          <small>${item.size ? `Size: ${escapeHtml(item.size)} • ` : ""}${STORE_CONFIG.currency}${Number(item.price).toLocaleString()}</small>
+        <div class="bag-item-meta">
+          <strong>${escapeHtml(item.name)}</strong>
+          <small>${item.size ? `Size ${escapeHtml(item.size)} • ` : ""}${STORE_CONFIG.currency}${(Number(item.price) * item.qty).toLocaleString()}</small>
         </div>
       </div>
       <div class="qty-controls">
-        <button type="button" class="qty-btn" onclick="window.updateQty(${idx}, -1)">-</button>
+        <button type="button" class="qty-btn lux-btn" onclick="window.updateQty(${idx}, -1)">-</button>
         <span>${item.qty}</span>
-        <button type="button" class="qty-btn" onclick="window.updateQty(${idx}, 1)">+</button>
+        <button type="button" class="qty-btn lux-btn" onclick="window.updateQty(${idx}, 1)">+</button>
       </div>
     </div>
   `).join("");
@@ -909,9 +914,7 @@ async function sendDirectAdminOrderEmail(orderPayload) {
         Accept_Order_Link: STORE_CONFIG.adminDashboardUrl
       })
     });
-  } catch (e) {
-    console.warn("Email alert dispatch note:", e);
-  }
+  } catch (e) {}
 }
 
 document.getElementById("checkout-form").addEventListener("submit", async (e) => {
@@ -919,7 +922,7 @@ document.getElementById("checkout-form").addEventListener("submit", async (e) =>
   const status = document.getElementById("order-status");
   const receiptBox = document.getElementById("last-order-receipt");
   if (!bag.length) {
-    status.textContent = "Please add at least one product first.";
+    status.textContent = "Add at least one item first.";
     return;
   }
 
@@ -958,8 +961,8 @@ document.getElementById("checkout-form").addEventListener("submit", async (e) =>
     await addDoc(collection(db, "orders"), orderData);
 
     await addDoc(collection(db, "admin_alerts"), {
-      title: `Order Request & Delivery Payment (${orderId})`,
-      message: `${customerName} (${customerPhone}) paid ${STORE_CONFIG.currency}${deliveryCharge} via ${paymentMethod} from ${senderNumber} [TrxID: ${trxId}]. Review & accept order.`,
+      title: `Order Request (${orderId})`,
+      message: `${customerName} (${customerPhone}) paid ${STORE_CONFIG.currency}${deliveryCharge} via ${paymentMethod} [TrxID: ${trxId}].`,
       orderId,
       read: false,
       createdAt: serverTimestamp()
@@ -988,16 +991,18 @@ document.getElementById("checkout-form").addEventListener("submit", async (e) =>
     saveAndRenderBag();
     renderProducts();
 
-    status.textContent = "Order request & delivery payment submitted! Email alert sent to admin.";
+    status.textContent = "Order request submitted!";
     receiptBox.classList.remove("hidden");
     receiptBox.innerHTML = `
-      <strong>Order ID:</strong> ${orderId}<br/>
-      <strong>Delivery Charge:</strong> ${STORE_CONFIG.currency}${deliveryCharge} (${paymentMethod})<br/>
-      Track step-by-step progress in <em>Track Your Order</em> using <strong>${orderId}</strong>.
+      <div class="order-id-chip-row" style="margin-bottom:4px;">
+        <strong>Order ID:</strong>
+        <span class="order-id-text">${escapeHtml(orderId)}</span>
+        <button type="button" class="copy-id-btn lux-btn" onclick="window.copyOrderId('${escapeHtml(orderId)}', this)">Copy ID</button>
+      </div>
+      <strong>Total:</strong> ${STORE_CONFIG.currency}${totalAmount.toLocaleString()} (Delivery ${STORE_CONFIG.currency}${deliveryCharge})
     `;
   } catch (err) {
-    console.error("Checkout error:", err);
-    status.textContent = "Could not submit order. Please try WhatsApp below.";
+    status.textContent = "Could not submit order. Please try WhatsApp.";
   }
 });
 
@@ -1053,8 +1058,8 @@ document.getElementById("wa-order-btn").addEventListener("click", async () => {
     renderProducts();
   } catch (e) {}
 
-  const lines = bag.map(i => `• ${i.name} [${i.category || "item"}]${i.size ? ` (Size: ${i.size})` : ""} x${i.qty} = ${STORE_CONFIG.currency}${i.price * i.qty}`).join("\n");
-  const text = `Ahabib WhatsApp Order [${orderId}]\n\n${lines}\n\nSubtotal: ${STORE_CONFIG.currency}${subtotal}\nDelivery (${zone === "outside" ? "Outside Dhaka" : "Dhaka"}): ${STORE_CONFIG.currency}${deliveryCharge}\nTotal: ${STORE_CONFIG.currency}${total}\nPayment: ${paymentMethod}\nFrom: ${senderNumber}\nTrxID: ${trxId}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
+  const lines = bag.map(i => `• ${i.name}${i.size ? ` (${i.size})` : ""} x${i.qty} = ${STORE_CONFIG.currency}${i.price * i.qty}`).join("\n");
+  const text = `Ahabib Order [${orderId}]\n\n${lines}\n\nSubtotal: ${STORE_CONFIG.currency}${subtotal}\nDelivery: ${STORE_CONFIG.currency}${deliveryCharge}\nTotal: ${STORE_CONFIG.currency}${total}\nPayment: ${paymentMethod}\nFrom: ${senderNumber}\nTrxID: ${trxId}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
   window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
 });
 
@@ -1064,7 +1069,7 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
   const normalizedCode = rawInput.toUpperCase();
   const box = document.getElementById("track-result");
   box.classList.remove("hidden");
-  box.innerHTML = `<p style="font-size:0.84rem;">Checking order steps...</p>`;
+  box.innerHTML = `<p style="font-size:0.84rem;">Checking status...</p>`;
 
   try {
     let matchedOrders = [];
@@ -1093,10 +1098,10 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
     const isAccepted = Boolean(o.acceptedByAdmin) || ["Accepted", "Packed", "Out for Delivery", "Delivered"].includes(o.status);
 
     const steps = [
-      "1. Order Requested",
-      "2. Admin Accepted",
-      "3. Out for Delivery",
-      "4. Delivered"
+      "Requested",
+      "Accepted",
+      "Out for Delivery",
+      "Delivered"
     ];
 
     let activeStepIdx = 0;
@@ -1107,28 +1112,27 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
     const items = Array.isArray(o.items) ? o.items : [];
 
     box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div class="track-summary-head">
         <div>
-          <strong>Order ID: ${escapeHtml(displayOrderId)}</strong><br/>
-          <small>Customer: ${escapeHtml(o.customerName)} • Total: ${STORE_CONFIG.currency}${Number(o.totalAmount || 0).toLocaleString()} (Delivery: ${STORE_CONFIG.currency}${Number(o.deliveryCharge || 0)})</small>
+          <div class="order-id-chip-row">
+            <strong class="order-id-text">${escapeHtml(displayOrderId)}</strong>
+            <button type="button" class="copy-id-btn lux-btn" onclick="window.copyOrderId('${escapeHtml(displayOrderId)}', this)">Copy ID</button>
+          </div>
+          <div style="margin-top:5px;">
+            <small>${escapeHtml(o.customerName)} • Total: ${STORE_CONFIG.currency}${Number(o.totalAmount || 0).toLocaleString()}</small>
+          </div>
         </div>
-        <span class="discount-badge" style="position:static;">${escapeHtml(o.status || "Awaiting Payment Confirmation")}</span>
+        <span class="status-pill">${escapeHtml(o.status || "Pending")}</span>
       </div>
 
       <div class="step-track-container">
         ${steps.map((label, idx) => `
           <div class="track-step ${idx <= activeStepIdx ? "completed" : ""}">
             <span class="track-step-num">${idx + 1}</span>
-            <span class="track-step-label">${label.replace(/^\d+\.\s*/, "")}</span>
+            <span class="track-step-label">${label}</span>
           </div>
         `).join("")}
       </div>
-
-      <p style="font-size:0.8rem; margin-top:10px; color:var(--text-dark);">
-        ${isAccepted
-          ? `✅ Confirmed & accepted by admin. Your active Order ID is <strong>${escapeHtml(displayOrderId)}</strong>.`
-          : `⏳ Delivery payment (${escapeHtml(o.paymentMethod || "")} • TrxID: ${escapeHtml(o.trxId || "")}) is pending admin acceptance.`}
-      </p>
 
       <div class="track-items-preview">
         ${items.map(i => `
@@ -1136,15 +1140,14 @@ document.getElementById("track-order-form").addEventListener("submit", async (e)
             ${i.image ? `<img src="${escapeHtml(i.image)}" alt="" />` : ""}
             <div>
               <strong>${escapeHtml(i.name)}</strong><br/>
-              <small>${i.size ? `Size: ${escapeHtml(i.size)} • ` : ""}Qty: ${i.qty}</small>
+              <small>${i.size ? `${escapeHtml(i.size)} • ` : ""}x${i.qty}</small>
             </div>
           </div>
         `).join("")}
       </div>
     `;
   } catch (err) {
-    console.error("Track error:", err);
-    box.innerHTML = `<p style="font-size:0.84rem; color:var(--danger);">Could not load order status right now.</p>`;
+    box.innerHTML = `<p style="font-size:0.84rem; color:var(--danger);">Unable to fetch order right now.</p>`;
   }
 });
 
@@ -1156,11 +1159,11 @@ document.getElementById("inquiry-form").addEventListener("submit", async (e) => 
   const message = document.getElementById("inq-message").value.trim();
 
   if (!name || !phone || !message) {
-    status.textContent = "Please fill in your name, phone number, and message.";
+    status.textContent = "Please complete all fields.";
     return;
   }
 
-  status.textContent = "Sending message...";
+  status.textContent = "Sending...";
 
   try {
     if (STORE_CONFIG.adminOrderEmail) {
@@ -1168,16 +1171,14 @@ document.getElementById("inquiry-form").addEventListener("submit", async (e) => 
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          _subject: `New Studio Inquiry from ${name} (${STORE_CONFIG.brandName})`,
+          _subject: `New Inquiry from ${name} (${STORE_CONFIG.brandName})`,
           Customer_Name: name,
           Phone: phone,
           Message: message,
           Submitted_At: new Date().toISOString()
         })
       });
-      if (!emailRes.ok) {
-        throw new Error("Email dispatch failed");
-      }
+      if (!emailRes.ok) throw new Error("Email failed");
     }
 
     await addDoc(collection(db, "messages"), {
@@ -1189,10 +1190,9 @@ document.getElementById("inquiry-form").addEventListener("submit", async (e) => 
     });
 
     e.target.reset();
-    status.textContent = "Message sent via email! Our team will reach out shortly.";
+    status.textContent = "Sent! We will reply shortly.";
   } catch (err) {
-    console.error("Studio inquiry error:", err);
-    status.textContent = "Could not send message. Please tap WhatsApp above.";
+    status.textContent = "Could not send. Try WhatsApp.";
   }
 });
 
@@ -1270,26 +1270,21 @@ renderNotifications();
 listenSettingsRealtime();
 listenCatalogRealtime();
 listenNotificationsRealtime();
-  listenSettingsRealtime();
-  listenCatalogRealtime();
-  listenNotificationsRealtime();
 
-  let adminSecretTaps = 0;
-  let adminTapTimer = null;
+let adminSecretTaps = 0;
+let adminTapTimer = null;
 
-  document.querySelector(".footer-bottom")?.addEventListener("click", () => {
-    adminSecretTaps += 1;
-    clearTimeout(adminTapTimer);
+document.querySelector(".footer-bottom")?.addEventListener("click", () => {
+  adminSecretTaps += 1;
+  clearTimeout(adminTapTimer);
 
-    if (adminSecretTaps >= 3) {
-      adminSecretTaps = 0;
-      window.location.href = "admin.html";
-      return;
-    }
+  if (adminSecretTaps >= 3) {
+    adminSecretTaps = 0;
+    window.location.href = "admin.html";
+    return;
+  }
 
-    adminTapTimer = setTimeout(() => {
-      adminSecretTaps = 0;
-    }, 1200);
-  });
-
-
+  adminTapTimer = setTimeout(() => {
+    adminSecretTaps = 0;
+  }, 1200);
+});
