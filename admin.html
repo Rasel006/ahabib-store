@@ -257,6 +257,31 @@
     .preview-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .preview-strip img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-subtle); }
 
+    .outfit-editor-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .outfit-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .outfit-thumb-preview {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line-subtle);
+      flex-shrink: 0;
+    }
+
     .cat-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .cat-tag {
       display: inline-flex; align-items: center; gap: 6px;
@@ -328,7 +353,10 @@
 <body>
   <header class="navbar">
     <div class="nav-left">
-      <a href="index.html" class="brand-logo">Ahabib Admin</a>
+      <div class="brand-lockup">
+        <a href="index.html" class="brand-logo">Ahabib Admin</a>
+        <span class="brand-tagline">FASHION • STYLE • YOU</span>
+      </div>
     </div>
     <div class="nav-actions">
       <a href="index.html" class="btn-outline lux-btn" style="padding:7px 12px; font-size:0.78rem;">View Store</a>
@@ -441,6 +469,29 @@
 
         <div id="date-notifs-container" class="notif-list-box">
           <p class="muted-text">Pick a date and tap <strong>Show Notifications</strong>. Tap any item to view Full Details, Accept, or Delete.</p>
+        </div>
+      </section>
+
+      <!-- Enable Button Section: Men & Women Outfit Edit (Text & Photos) -->
+      <section class="panel-box anim-card">
+        <div class="flex-bar">
+          <h3 class="panel-title">Men &amp; Women Outfit Edit (Text &amp; Photos)</h3>
+          <button type="button" class="btn-enable lux-btn" data-enable-target="outfit-edit-panel">Enable</button>
+        </div>
+
+        <div id="outfit-edit-panel" class="section-body-panel hidden">
+          <form id="outfit-edit-form" class="checkout-form">
+            <div class="two-col">
+              <input type="text" id="outfit-eyebrow-input" placeholder="Top Label (e.g., Signature Styling)" required />
+              <input type="text" id="outfit-title-input" placeholder="Section Title (e.g., Men & Women Outfit Edit)" required />
+            </div>
+            <input type="text" id="outfit-subtitle-input" placeholder="Section Subtitle" required />
+
+            <div id="outfit-cards-editor"></div>
+
+            <button type="submit" class="btn-gold lux-btn" id="save-outfit-edit-btn" style="margin-top:6px;">Save Outfit Edit</button>
+            <p id="outfit-edit-msg" class="status-text"></p>
+          </form>
         </div>
       </section>
 
@@ -600,6 +651,46 @@
       "watch", "cosmetics"
     ];
 
+    const DEFAULT_OUTFIT_EDIT = {
+      eyebrow: "Signature Styling",
+      title: "Men & Women Outfit Edit",
+      subtitle: "Editorial styling inspiration across formal wear, festive cuts, and modern silhouettes.",
+      cards: [
+        {
+          tag: "Men • Formal",
+          title: "Tailored Blazer & Crisp Shirt",
+          description: "Structured shoulders and clean lines for formal meetings, dinners, and evenings.",
+          buttonText: "Browse Men Shirts",
+          category: "men-shirt",
+          image: "https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080"
+        },
+        {
+          tag: "Women • Chic",
+          title: "Modern Blazer & Wide Tailoring",
+          description: "Polished contemporary proportions pairing effortless drape with timeless structure.",
+          buttonText: "Browse Women Edit",
+          category: "women",
+          image: "https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg"
+        },
+        {
+          tag: "Men • Festive",
+          title: "Heritage Festive & Ethnic Cut",
+          description: "Warm tones and refined layering suited for celebrations, Jummah, and gatherings.",
+          buttonText: "Browse Panjabi",
+          category: "panjabi",
+          image: "https://img.magnific.com/free-photo/indian-man-traditional-attire-temple_23-2151996324.jpg?semt=ais_hybrid&w=740&q=80"
+        },
+        {
+          tag: "Women • Evening",
+          title: "Emerald Evening Statement",
+          description: "Rich emerald accents and dramatic poise crafted for special occasions.",
+          buttonText: "Explore Collection",
+          category: "women",
+          image: "https://images.splitshire.com/full/image_58bdf9.png"
+        }
+      ]
+    };
+
     const STARTER_ITEMS = [
       { id: "p1", name: "Executive Poplin Men Shirt", category: "men-shirt", price: 1850, compareAtPrice: 2200, stock: 18, sold: 54, description: "Crisp cotton-blend tailored shirt with refined collar and clean cuffs.", image: "https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080" },
       { id: "p2", name: "Royal Embroidered Panjabi", category: "panjabi", price: 3200, compareAtPrice: 3800, stock: 12, sold: 78, description: "Classic panjabi with subtle tonal embroidery for festive and Friday wear.", image: "https://img.magnific.com/free-photo/indian-man-traditional-attire-temple_23-2151996324.jpg?semt=ais_hybrid&w=740&q=80" },
@@ -623,6 +714,10 @@
     let dbProducts = [];
     let hiddenStarters = new Set();
     let categoriesList = [...DEFAULT_CATS];
+    let outfitDraft = {
+      ...DEFAULT_OUTFIT_EDIT,
+      cards: DEFAULT_OUTFIT_EDIT.cards.map(c => ({ ...c }))
+    };
     let combinedNotifs = [];
     let selectedNotifDate = "";
     let currentOrderView = "";
@@ -654,6 +749,132 @@
       const s = String(val ?? "").replaceAll('"', '""');
       return `"${s}"`;
     }
+
+    function escapeAttr(val = "") {
+      return String(val ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function renderOutfitEditorForm() {
+      document.getElementById("outfit-eyebrow-input").value = outfitDraft.eyebrow || "";
+      document.getElementById("outfit-title-input").value = outfitDraft.title || "";
+      document.getElementById("outfit-subtitle-input").value = outfitDraft.subtitle || "";
+
+      const container = document.getElementById("outfit-cards-editor");
+      if (!container) return;
+
+      container.innerHTML = outfitDraft.cards.map((card, idx) => `
+        <div class="outfit-editor-card">
+          <div class="outfit-editor-head">
+            <strong>Outfit Card #${idx + 1}</strong>
+            <img id="outfit-thumb-${idx}" src="${escapeAttr(card.image || "")}" alt="Card ${idx + 1}" class="outfit-thumb-preview" />
+          </div>
+          <div class="two-col">
+            <input type="text" data-outfit-idx="${idx}" data-field="tag" value="${escapeAttr(card.tag)}" placeholder="Badge Tag (e.g., Men • Formal)" required />
+            <input type="text" data-outfit-idx="${idx}" data-field="category" value="${escapeAttr(card.category)}" placeholder="Target Category Slug (e.g., men-shirt)" required />
+          </div>
+          <div class="two-col">
+            <input type="text" data-outfit-idx="${idx}" data-field="title" value="${escapeAttr(card.title)}" placeholder="Outfit Title" required />
+            <input type="text" data-outfit-idx="${idx}" data-field="buttonText" value="${escapeAttr(card.buttonText)}" placeholder="Button Text" required />
+          </div>
+          <input type="text" data-outfit-idx="${idx}" data-field="description" value="${escapeAttr(card.description)}" placeholder="Short Description" required />
+          <div class="two-col">
+            <input type="text" id="outfit-img-input-${idx}" data-outfit-idx="${idx}" data-field="image" value="${escapeAttr(card.image)}" placeholder="Image URL (https://...) or uploaded image" required />
+            <input type="file" accept="image/*" data-outfit-upload="${idx}" aria-label="Upload photo for card ${idx + 1}" />
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("input[data-outfit-idx]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const i = Number(inp.dataset.outfitIdx);
+          const field = inp.dataset.field;
+          outfitDraft.cards[i][field] = inp.value;
+          if (field === "image") {
+            const thumb = document.getElementById(`outfit-thumb-${i}`);
+            if (thumb) thumb.src = inp.value;
+          }
+        });
+      });
+
+      container.querySelectorAll("input[data-outfit-upload]").forEach(fileInp => {
+        fileInp.addEventListener("change", async (e) => {
+          const i = Number(fileInp.dataset.outfitUpload);
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const msgEl = document.getElementById("outfit-edit-msg");
+          try {
+            msgEl.textContent = `Compressing image for Card #${i + 1}...`;
+            const compressed = await compressImageFile(file, 900, 0.74);
+            outfitDraft.cards[i].image = compressed;
+            const urlInp = document.getElementById(`outfit-img-input-${i}`);
+            if (urlInp) urlInp.value = compressed;
+            const thumb = document.getElementById(`outfit-thumb-${i}`);
+            if (thumb) thumb.src = compressed;
+            msgEl.textContent = `Card #${i + 1} photo ready. Click Save Outfit Edit.`;
+          } catch {
+            msgEl.textContent = "Could not process selected photo.";
+          }
+        });
+      });
+    }
+
+    async function loadOutfitEditDraft() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "outfit_edit"));
+        if (snap.exists()) {
+          const d = snap.data();
+          outfitDraft = {
+            eyebrow: d.eyebrow || DEFAULT_OUTFIT_EDIT.eyebrow,
+            title: d.title || DEFAULT_OUTFIT_EDIT.title,
+            subtitle: d.subtitle || DEFAULT_OUTFIT_EDIT.subtitle,
+            cards: DEFAULT_OUTFIT_EDIT.cards.map((defC, idx) => ({
+              ...defC,
+              ...(Array.isArray(d.cards) && d.cards[idx] ? d.cards[idx] : {})
+            }))
+          };
+        }
+      } catch (e) {}
+      renderOutfitEditorForm();
+    }
+
+    document.getElementById("outfit-edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("outfit-edit-msg");
+      const saveBtn = document.getElementById("save-outfit-edit-btn");
+
+      const payload = {
+        eyebrow: document.getElementById("outfit-eyebrow-input").value.trim() || DEFAULT_OUTFIT_EDIT.eyebrow,
+        title: document.getElementById("outfit-title-input").value.trim() || DEFAULT_OUTFIT_EDIT.title,
+        subtitle: document.getElementById("outfit-subtitle-input").value.trim() || DEFAULT_OUTFIT_EDIT.subtitle,
+        cards: outfitDraft.cards.map((c, idx) => {
+          const def = DEFAULT_OUTFIT_EDIT.cards[idx] || DEFAULT_OUTFIT_EDIT.cards[0];
+          return {
+            tag: (c.tag || "").trim() || def.tag,
+            category: (c.category || "").trim().toLowerCase() || def.category,
+            title: (c.title || "").trim() || def.title,
+            buttonText: (c.buttonText || "").trim() || def.buttonText,
+            description: (c.description || "").trim() || def.description,
+            image: (c.image || "").trim() || def.image
+          };
+        }),
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        saveBtn.disabled = true;
+        msgEl.textContent = "Saving Outfit Edit...";
+        await setDoc(doc(db, "settings", "outfit_edit"), payload, { merge: true });
+        msgEl.textContent = "Men & Women Outfit Edit updated live on store!";
+      } catch (err) {
+        msgEl.textContent = `Save failed: ${err.code || err.message || "Error"}`;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
 
     window.copyOrderId = async (orderId, btnEl) => {
       if (!orderId) return;
@@ -851,6 +1072,7 @@
       document.getElementById("notif-date-picker").value = toDateKey(new Date());
 
       loadAbout();
+      loadOutfitEditDraft();
       subscribeAll();
     });
 
