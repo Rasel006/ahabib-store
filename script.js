@@ -17,10 +17,11 @@ import {
 
 const STORE_CONFIG = {
   brandName: "Ahabib",
+  tagline: "FASHION • STYLE • YOU",
   currency: "৳",
   whatsappNumber: "8801307013788",
   messengerUsername: "rizumohammadrussell.env",
-  heroHeadline: "Timeless Elegance",
+  heroHeadline: "Wear the Best.",
   dhakaDeliveryCharge: 60,
   outsideDhakaDeliveryCharge: 100,
   paymentNumbers: {
@@ -73,6 +74,46 @@ const DEFAULT_CATEGORIES = [
   "watch",
   "cosmetics"
 ];
+
+const DEFAULT_OUTFIT_EDIT = {
+  eyebrow: "Signature Styling",
+  title: "Men & Women Outfit Edit",
+  subtitle: "Editorial styling inspiration across formal wear, festive cuts, and modern silhouettes.",
+  cards: [
+    {
+      tag: "Men • Formal",
+      title: "Tailored Blazer & Crisp Shirt",
+      description: "Structured shoulders and clean lines for formal meetings, dinners, and evenings.",
+      buttonText: "Browse Men Shirts",
+      category: "men-shirt",
+      image: "https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080"
+    },
+    {
+      tag: "Women • Chic",
+      title: "Modern Blazer & Wide Tailoring",
+      description: "Polished contemporary proportions pairing effortless drape with timeless structure.",
+      buttonText: "Browse Women Edit",
+      category: "women",
+      image: "https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg"
+    },
+    {
+      tag: "Men • Festive",
+      title: "Heritage Festive & Ethnic Cut",
+      description: "Warm tones and refined layering suited for celebrations, Jummah, and gatherings.",
+      buttonText: "Browse Panjabi",
+      category: "panjabi",
+      image: "https://img.magnific.com/free-photo/indian-man-traditional-attire-temple_23-2151996324.jpg?semt=ais_hybrid&w=740&q=80"
+    },
+    {
+      tag: "Women • Evening",
+      title: "Emerald Evening Statement",
+      description: "Rich emerald accents and dramatic poise crafted for special occasions.",
+      buttonText: "Explore Collection",
+      category: "women",
+      image: "https://images.splitshire.com/full/image_58bdf9.png"
+    }
+  ]
+};
 
 const STARTER_PRODUCTS = [
   {
@@ -224,8 +265,8 @@ const STARTER_PRODUCTS = [
 const DEFAULT_NOTIFICATIONS = [
   {
     id: "n1",
-    title: "Men & Women Outfit Edit Live",
-    message: "Explore tailored men and women outfits, compact cards, dark/light mode, and live order tracking.",
+    title: "Ahabib • Fashion • Style • You",
+    message: "Wear the Best — explore tailored men & women outfit edits, compact cards, dark/light mode, and live order tracking.",
     time: "Today"
   },
   {
@@ -238,6 +279,10 @@ const DEFAULT_NOTIFICATIONS = [
 
 let firestoreProducts = [];
 let storeCategories = [...DEFAULT_CATEGORIES];
+let outfitEditData = {
+  ...DEFAULT_OUTFIT_EDIT,
+  cards: DEFAULT_OUTFIT_EDIT.cards.map(c => ({ ...c }))
+};
 let hiddenStarterIds = new Set();
 let notifications = [...DEFAULT_NOTIFICATIONS];
 let activeCategory = "all";
@@ -261,6 +306,52 @@ function escapeHtml(str = "") {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function renderOutfitLookbook() {
+  const eyebrowEl = document.getElementById("outfit-eyebrow");
+  const titleEl = document.getElementById("outfit-section-title");
+  const subtitleEl = document.getElementById("outfit-section-subtitle");
+  const gridEl = document.getElementById("outfit-lookbook-grid");
+
+  if (eyebrowEl) eyebrowEl.textContent = outfitEditData.eyebrow || DEFAULT_OUTFIT_EDIT.eyebrow;
+  if (titleEl) titleEl.textContent = outfitEditData.title || DEFAULT_OUTFIT_EDIT.title;
+  if (subtitleEl) subtitleEl.textContent = outfitEditData.subtitle || DEFAULT_OUTFIT_EDIT.subtitle;
+  if (!gridEl) return;
+
+  const cards = Array.isArray(outfitEditData.cards) && outfitEditData.cards.length
+    ? outfitEditData.cards
+    : DEFAULT_OUTFIT_EDIT.cards;
+
+  gridEl.innerHTML = cards.map((card, idx) => {
+    const fallback = DEFAULT_OUTFIT_EDIT.cards[idx] || DEFAULT_OUTFIT_EDIT.cards[0];
+    const tag = card.tag || fallback.tag;
+    const title = card.title || fallback.title;
+    const description = card.description || fallback.description;
+    const buttonText = card.buttonText || fallback.buttonText;
+    const category = card.category || fallback.category || "all";
+    const image = card.image || fallback.image;
+
+    return `
+      <article class="lookbook-card smart-card anim-card" style="--delay:${idx * 60}ms;">
+        <div class="lookbook-img-wrap">
+          <img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" />
+          <span class="lookbook-tag">${escapeHtml(tag)}</span>
+        </div>
+        <div class="lookbook-body">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(description)}</p>
+          <button type="button" class="btn-gold lux-btn btn-sm lookbook-cat-btn" data-cat="${escapeHtml(category)}">${escapeHtml(buttonText)}</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  gridEl.querySelectorAll(".lookbook-cat-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectCategoryAndScroll(btn.dataset.cat || "all", true);
+    });
+  });
 }
 
 window.copyOrderId = async (orderId, btnEl) => {
@@ -344,7 +435,7 @@ function renderAllCategories() {
 }
 
 function initTheme() {
-  const savedTheme = localStorage.getItem("ahabib_theme") || "light";
+  const savedTheme = localStorage.getItem("ahabib_theme") || "dark";
   applyTheme(savedTheme === "dark");
 }
 
@@ -399,8 +490,9 @@ function getAverageRating(p) {
 }
 
 function initBrandAndLinks() {
-  document.getElementById("page-title").textContent = `${STORE_CONFIG.brandName} — Luxury Apparel & Lifestyle`;
+  document.getElementById("page-title").textContent = `${STORE_CONFIG.brandName} — ${STORE_CONFIG.tagline}`;
   document.getElementById("brand-name-header").textContent = STORE_CONFIG.brandName;
+  document.getElementById("brand-tagline-header").textContent = STORE_CONFIG.tagline;
   document.getElementById("brand-name-footer").textContent = STORE_CONFIG.brandName;
   document.getElementById("hero-headline").textContent = STORE_CONFIG.heroHeadline;
   document.getElementById("year-now").textContent = new Date().getFullYear();
@@ -471,6 +563,27 @@ function listenSettingsRealtime() {
       }
     });
   } catch (e) {}
+
+  try {
+    onSnapshot(doc(db, "settings", "outfit_edit"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        const mergedCards = DEFAULT_OUTFIT_EDIT.cards.map((defCard, idx) => {
+          const savedCard = Array.isArray(d.cards) ? d.cards[idx] : null;
+          return savedCard ? { ...defCard, ...savedCard } : { ...defCard };
+        });
+        outfitEditData = {
+          eyebrow: d.eyebrow || DEFAULT_OUTFIT_EDIT.eyebrow,
+          title: d.title || DEFAULT_OUTFIT_EDIT.title,
+          subtitle: d.subtitle || DEFAULT_OUTFIT_EDIT.subtitle,
+          cards: mergedCards
+        };
+        renderOutfitLookbook();
+      }
+    }, () => renderOutfitLookbook());
+  } catch (e) {
+    renderOutfitLookbook();
+  }
 
   try {
     onSnapshot(doc(db, "settings", "categories"), (snap) => {
@@ -1263,6 +1376,7 @@ initTheme();
 initBrandAndLinks();
 initSlideshow();
 initScrollAnimations();
+renderOutfitLookbook();
 renderAllCategories();
 saveAndRenderBag();
 renderProducts();
