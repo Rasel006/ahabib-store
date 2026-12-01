@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="page-title">Ahabib — Luxury Apparel &amp; Lifestyle</title>
+  <title id="page-title">Ahabib — Fashion • Style • You</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 
   <!-- Top Announcement & Notification Ticker -->
   <div class="top-ticker">
-    <span id="ticker-text">✨ Ahabib Editorial • Dhaka ৳60 • Outside Dhaka ৳100</span>
+    <span id="ticker-text">✨ Ahabib • Fashion • Style • You • Wear the Best.</span>
     <button type="button" class="ticker-notif-btn lux-btn" id="open-notif-btn" title="Notifications">
       Alerts <span class="notif-dot hidden" id="notif-badge">0</span>
     </button>
@@ -23,7 +23,10 @@
   <header class="navbar">
     <div class="nav-left">
       <button type="button" class="menu-btn lux-btn" id="open-left-menu" aria-label="Open menu">&#9776;</button>
-      <a href="#home" class="brand-logo" id="brand-name-header">Ahabib</a>
+      <div class="brand-lockup">
+        <a href="#home" class="brand-logo" id="brand-name-header">Ahabib</a>
+        <span class="brand-tagline" id="brand-tagline-header">FASHION • STYLE • YOU</span>
+      </div>
     </div>
 
     <nav class="nav-links">
@@ -78,9 +81,9 @@
     <div class="slides-track" id="slides-track">
       <div class="slide active" style="--bg: linear-gradient(105deg, rgba(6, 20, 15, 0.92) 0%, rgba(10, 31, 24, 0.72) 55%, rgba(10, 31, 24, 0.35) 100%); --hero-img: url('https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080');">
         <div class="slide-inner">
-          <p class="eyebrow">01 / Men Tailored &amp; Formal Edit</p>
-          <h1 id="hero-headline">Timeless Elegance</h1>
-          <p class="hero-sub">Sharp blazers, crisp shirts, festive panjabis, and everyday essentials crafted with poise.</p>
+          <p class="eyebrow">01 / Fashion • Style • You</p>
+          <h1 id="hero-headline">Wear the Best.</h1>
+          <p class="hero-sub">Modern traditional attire, crisp shirts, festive panjabis, and refined silhouettes crafted with poise.</p>
           <div class="hero-actions">
             <a href="#collections" class="btn-gold lux-btn">Shop Catalog</a>
             <a href="#outfit-lookbook" class="btn-outline lux-btn">Outfit Lookbook</a>
@@ -90,7 +93,7 @@
 
       <div class="slide" style="--bg: linear-gradient(105deg, rgba(16, 38, 30, 0.92) 0%, rgba(10, 31, 24, 0.72) 55%, rgba(10, 31, 24, 0.35) 100%); --hero-img: url('https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg');">
         <div class="slide-inner">
-          <p class="eyebrow">02 / Women Chic &amp; Editorial Style</p>
+          <p class="eyebrow">02 / Fashion Beyond Trends</p>
           <h2>Refined Women Silhouettes</h2>
           <p class="hero-sub">Modern tailoring, graceful drapes, and curated pieces designed for effortless sophistication.</p>
           <div class="hero-actions">
@@ -102,7 +105,7 @@
 
       <div class="slide" style="--bg: linear-gradient(105deg, rgba(6, 20, 15, 0.92) 0%, rgba(15, 44, 34, 0.74) 55%, rgba(10, 31, 24, 0.38) 100%); --hero-img: url('https://images.splitshire.com/full/image_58bdf9.png');">
         <div class="slide-inner">
-          <p class="eyebrow">03 / Evening Grace &amp; Fast Dispatch</p>
+          <p class="eyebrow">03 / Trusted Quality &amp; Fast Dispatch</p>
           <h2>Effortless Order &amp; Tracking</h2>
           <p class="hero-sub">Dhaka ৳60 • Outside Dhaka ৳100. Follow every stage live with your Order ID.</p>
           <div class="hero-actions">
@@ -118,66 +121,18 @@
     <div class="slide-dots" id="slide-dots"></div>
   </section>
 
-  <!-- Men & Women Dress Outfit Style Lookbook Section -->
+  <!-- Men & Women Dress Outfit Style Lookbook Section (Admin Editable) -->
   <section id="outfit-lookbook" class="section lookbook-band reveal-on-scroll">
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="eyebrow-dark">Signature Styling</p>
-          <h2>Men &amp; Women Outfit Edit</h2>
+          <p class="eyebrow-dark" id="outfit-eyebrow">Signature Styling</p>
+          <h2 id="outfit-section-title">Men &amp; Women Outfit Edit</h2>
         </div>
-        <p class="muted-text">Editorial styling inspiration across formal wear, festive cuts, and modern silhouettes.</p>
+        <p class="muted-text" id="outfit-section-subtitle">Editorial styling inspiration across formal wear, festive cuts, and modern silhouettes.</p>
       </div>
 
-      <div class="lookbook-grid">
-        <article class="lookbook-card smart-card anim-card" style="--delay:0ms;">
-          <div class="lookbook-img-wrap">
-            <img src="https://users-photos.b-cdn.net/179947/media/asset/Anna%20Michell%20Portfolio%2083.jpg?width=1080" alt="Men tailored navy blazer and crisp shirt outfit" loading="lazy" />
-            <span class="lookbook-tag">Men • Formal</span>
-          </div>
-          <div class="lookbook-body">
-            <h3>Tailored Blazer &amp; Crisp Shirt</h3>
-            <p>Structured shoulders and clean lines for formal meetings, dinners, and evenings.</p>
-            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="men-shirt">Browse Men Shirts</button>
-          </div>
-        </article>
-
-        <article class="lookbook-card smart-card anim-card" style="--delay:60ms;">
-          <div class="lookbook-img-wrap">
-            <img src="https://cdn.mos.cms.futurecdn.net/cGmkP8Kv59s88BVPhC8YXU.jpg" alt="Women modern tailored blazer and wide trouser outfit" loading="lazy" />
-            <span class="lookbook-tag">Women • Chic</span>
-          </div>
-          <div class="lookbook-body">
-            <h3>Modern Blazer &amp; Wide Tailoring</h3>
-            <p>Polished contemporary proportions pairing effortless drape with timeless structure.</p>
-            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="women">Browse Women Edit</button>
-          </div>
-        </article>
-
-        <article class="lookbook-card smart-card anim-card" style="--delay:120ms;">
-          <div class="lookbook-img-wrap">
-            <img src="https://img.magnific.com/free-photo/indian-man-traditional-attire-temple_23-2151996324.jpg?semt=ais_hybrid&w=740&q=80" alt="Men traditional festive attire and waistcoat styling" loading="lazy" />
-            <span class="lookbook-tag">Men • Festive</span>
-          </div>
-          <div class="lookbook-body">
-            <h3>Heritage Festive &amp; Ethnic Cut</h3>
-            <p>Warm tones and refined layering suited for celebrations, Jummah, and gatherings.</p>
-            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="panjabi">Browse Panjabi</button>
-          </div>
-        </article>
-
-        <article class="lookbook-card smart-card anim-card" style="--delay:180ms;">
-          <div class="lookbook-img-wrap">
-            <img src="https://images.splitshire.com/full/image_58bdf9.png" alt="Women emerald luxury evening styling" loading="lazy" />
-            <span class="lookbook-tag">Women • Evening</span>
-          </div>
-          <div class="lookbook-body">
-            <h3>Emerald Evening Statement</h3>
-            <p>Rich emerald accents and dramatic poise crafted for special occasions.</p>
-            <button type="button" class="btn-gold lux-btn btn-sm slide-cat-btn" data-cat="women">Explore Collection</button>
-          </div>
-        </article>
-      </div>
+      <div class="lookbook-grid" id="outfit-lookbook-grid"></div>
     </div>
   </section>
 
@@ -273,7 +228,7 @@
     <div class="container footer-grid">
       <div class="footer-col-main">
         <div class="brand-logo" id="brand-name-footer">Ahabib</div>
-        <p class="footer-note">Refined essentials for everyday living.</p>
+        <p class="footer-note">Fashion • Style • You — Wear the Best.</p>
         <div class="footer-social-row">
           <a id="footer-wa" target="_blank" rel="noopener" class="footer-pill">WhatsApp</a>
           <a id="footer-msg" target="_blank" rel="noopener" class="footer-pill">Messenger</a>
